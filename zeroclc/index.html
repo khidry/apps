@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ZeroClc</title>
+<style>
+:root{
+  --bg:#1c1d20; --panel:#a9bd9e; --panel-ink:#0f1a0c; --panel-dim:#4b5d44;
+  --key:#fff; --key-ink:#222; --op:#5b5c60; --op-ink:#fff; --fn:#d4638a; --fn-ink:#fff;
+  --tax:#2f7d5b; --taxm:#b5552f; --eq:#3a3b3f; --chip:#2a2b2f; --chip-ink:#ddd; --sheet:#2a2b2f; --sheet-ink:#f2f2f2; --line:#444;
+}
+body.light{
+  --bg:#e9eaee; --panel:#c4d4b8; --panel-ink:#0f1a0c; --panel-dim:#55674c;
+  --key:#fff; --key-ink:#222; --op:#8c8d93; --op-ink:#fff; --eq:#6a6b71;
+  --chip:#d6d7dc; --chip-ink:#333; --sheet:#fff; --sheet-ink:#222; --line:#ccc;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);font-family:-apple-system,"SF Arabic","Segoe UI",Tahoma,Arial,sans-serif;overscroll-behavior:none}
+body{display:flex;flex-direction:column;height:100dvh;max-width:560px;margin:0 auto;padding:env(safe-area-inset-top) 8px calc(env(safe-area-inset-bottom) + 8px);user-select:none;-webkit-user-select:none}
+.top{display:flex;align-items:center;justify-content:space-between;padding:8px 4px;color:var(--chip-ink)}
+.top b{font-size:17px;letter-spacing:.5px}
+.top .btns{display:flex;gap:8px}
+.ib{background:var(--chip);color:var(--chip-ink);border:0;border-radius:10px;height:36px;min-width:44px;padding:0 12px;font-size:14px;font-family:inherit}
+.screen{flex:1 1 auto;min-height:120px;background:var(--panel);color:var(--panel-ink);border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;overflow:hidden;direction:ltr}
+.tape{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;font-size:20px;line-height:1.45;font-variant-numeric:tabular-nums;user-select:text;-webkit-user-select:text}
+.tape .ln{display:flex;justify-content:space-between;gap:12px;direction:ltr}
+.tape .ln span:first-child{color:var(--panel-dim);font-size:16px;word-break:break-all}
+.tape .ln span:last-child{font-weight:600;white-space:nowrap}
+.tape .ln.expr{display:block;color:var(--panel-dim);font-size:16px;word-break:break-all;margin-top:4px}
+.tape .ln.res{font-size:22px}
+.tape .ln.tot{font-size:26px;font-weight:700;border-top:1px solid rgba(0,0,0,.25);margin-top:2px}
+.tape .ln.tot span{color:var(--panel-ink)}
+.tape .empty{color:var(--panel-dim);font-size:15px;text-align:center;margin-top:18px;direction:rtl}
+.cur{border-top:1px solid rgba(0,0,0,.2);padding-top:6px;margin-top:6px}
+.cur .e{font-size:30px;min-height:40px;word-break:break-all;text-align:right;direction:ltr;font-variant-numeric:tabular-nums}
+.cur .e.caret::after{content:"";display:inline-block;width:2px;height:28px;background:#3a5fcd;vertical-align:middle;margin-left:2px;animation:bl 1s steps(1) infinite}
+.cur .p{font-size:17px;color:var(--panel-dim);min-height:22px;text-align:right;direction:ltr}
+@keyframes bl{50%{opacity:0}}
+.mem{display:none;font-size:12px;background:#0002;padding:1px 8px;border-radius:8px;align-self:flex-start}
+.mem.on{display:inline-block}
+.pad{direction:ltr;display:grid;gap:7px;margin-top:8px}
+.row{display:grid;gap:7px}
+.r7{grid-template-columns:repeat(7,1fr)}
+.r5{grid-template-columns:repeat(5,1fr)}
+.taxrow{grid-template-columns:1.1fr 1.5fr 1.5fr}
+button.k{font-family:inherit;border:0;border-radius:12px;height:clamp(46px,8.2dvh,64px);font-size:clamp(22px,3.6dvh,30px);background:var(--key);color:var(--key-ink);touch-action:manipulation;transition:transform .06s,filter .06s}
+button.k:active{transform:scale(.95);filter:brightness(.85)}
+button.s{height:clamp(34px,5.2dvh,42px);font-size:15px;background:var(--op);color:var(--op-ink)}
+button.o{background:var(--op);color:var(--op-ink)}
+button.f{background:var(--fn);color:var(--fn-ink)}
+button.e{background:var(--eq);color:var(--op-ink)}
+button.t{background:var(--tax);color:#fff;font-size:clamp(17px,2.6dvh,21px);font-weight:700;height:clamp(50px,8.2dvh,64px);line-height:1.15}
+button.t.m{background:var(--taxm)}
+button.t small{display:block;font-size:11px;font-weight:400;opacity:.9}
+button.rate{background:var(--chip);color:var(--chip-ink);font-size:clamp(15px,2.2dvh,18px);height:clamp(50px,8.2dvh,64px);line-height:1.2}
+button.rate small{display:block;font-size:11px;opacity:.7}
+.sheetbg{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheetbg.on{display:flex}
+.sheet{background:var(--sheet);color:var(--sheet-ink);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:16px 18px calc(env(safe-area-inset-bottom) + 18px);max-height:86dvh;overflow:auto;user-select:text;-webkit-user-select:text}
+.sheet h3{margin:0 0 12px;font-size:18px}
+.f1{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.f1 input[type=number],.f1 select{width:110px;font-size:17px;padding:7px 8px;border-radius:9px;border:1px solid var(--line);background:transparent;color:inherit;text-align:center;font-family:inherit}
+.f1 input[type=checkbox]{width:24px;height:24px}
+.sheet .act{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.sheet .act button{flex:1;min-width:120px;padding:12px;border:0;border-radius:11px;font-size:15px;background:var(--chip);color:var(--chip-ink);font-family:inherit}
+.sheet .act button.pri{background:var(--tax);color:#fff}
+.note{font-size:12.5px;opacity:.7;margin-top:10px;line-height:1.6}
+.toast{position:fixed;top:calc(env(safe-area-inset-top) + 60px);left:50%;transform:translateX(-50%);background:#000c;color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){button.k,.toast{transition:none}.cur .e.caret::after{animation:none}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="btns"><button class="ib" id="bSet" aria-label="الإعدادات">⚙ إعدادات</button></div>
+  <b>ZeroClc</b>
+  <div class="btns"><button class="ib" id="bShare" aria-label="مشاركة الشريط">مشاركة</button><button class="ib" id="bClr" aria-label="مسح السجل">مسح</button></div>
+</div>
+
+<div class="screen">
+  <div class="tape" id="tape"></div>
+  <div class="cur">
+    <span class="mem" id="mem">M</span>
+    <div class="e caret" id="disp">0</div>
+    <div class="p" id="prev"></div>
+  </div>
+</div>
+
+<div class="pad">
+  <div class="row r7">
+    <button class="k s" data-k="MC">MC</button>
+    <button class="k s" data-k="MR">MR</button>
+    <button class="k s" data-k="M-">M−</button>
+    <button class="k s" data-k="M+">M+</button>
+    <button class="k s" data-k="Ans">Ans</button>
+    <button class="k s" data-k="(">(</button>
+    <button class="k s" data-k=")">)</button>
+  </div>
+  <div class="row taxrow">
+    <button class="k rate" id="bRate" aria-label="تبديل نسبة الضريبة"><span id="rateName">ضريبة 1</span><small id="rateVal">15%</small></button>
+    <button class="k t m" data-k="TAX-">ضريبة −<small>خصم الضريبة من الإجمالي</small></button>
+    <button class="k t" data-k="TAX+">ضريبة +<small>إضافة الضريبة</small></button>
+  </div>
+  <div class="row r5">
+    <button class="k" data-k="7">7</button><button class="k" data-k="8">8</button><button class="k" data-k="9">9</button>
+    <button class="k o" data-k="÷">÷</button><button class="k f" data-k="C">C</button>
+    <button class="k" data-k="4">4</button><button class="k" data-k="5">5</button><button class="k" data-k="6">6</button>
+    <button class="k o" data-k="×">×</button><button class="k f" data-k="BS">⌫</button>
+    <button class="k" data-k="1">1</button><button class="k" data-k="2">2</button><button class="k" data-k="3">3</button>
+    <button class="k o" data-k="−">−</button><button class="k o" data-k="%">%</button>
+    <button class="k" data-k="0">0</button><button class="k" data-k="00">00</button><button class="k" data-k=".">.</button>
+    <button class="k o" data-k="+">+</button><button class="k e" data-k="=">=</button>
+  </div>
+</div>
+
+<div class="sheetbg" id="sbg"><div class="sheet" id="sheet" role="dialog" aria-label="الإعدادات">
+  <h3>الإعدادات</h3>
+  <div class="f1"><label for="s_r1">نسبة الضريبة 1 (%)</label><input id="s_r1" type="number" step="any" min="0" inputmode="decimal"></div>
+  <div class="f1"><label for="s_r2">نسبة الضريبة 2 (%)</label><input id="s_r2" type="number" step="any" min="0" inputmode="decimal"></div>
+  <div class="f1"><label for="s_dec">عدد الكسور العشرية</label>
+    <select id="s_dec"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+  <div class="f1"><label for="s_rnd">التقريب</label>
+    <select id="s_rnd"><option value="half">لأقرب رقم</option><option value="up">لفوق</option><option value="down">لتحت</option></select></div>
+  <div class="f1"><label for="s_sep">فاصل الآلاف</label><input id="s_sep" type="checkbox"></div>
+  <div class="f1"><label for="s_light">وضع فاتح</label><input id="s_light" type="checkbox"></div>
+  <div class="f1"><label for="s_vib">اهتزاز خفيف عند الضغط</label><input id="s_vib" type="checkbox"></div>
+  <div class="note">التقريب يتطبق على الضريبة والمجموع بعد ضغط زر الضريبة. العمليات العادية بتفضل بدقتها الكاملة وتتعرض بعدد الكسور المحدد.<br>الإصدار 1.0.0 · الحفظ على الجهاز فقط · يشتغل بدون إنترنت.</div>
+  <div class="act"><button id="s_close" class="pri">تم</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/*CORE-START*/
+(function(root){
+  'use strict';
+  // number -> clean number (kills float noise like 0.1+0.2)
+  function clean(x){ return Number(parseFloat(x.toPrecision(14))); }
+  // round to d decimals; mode half | up | down ; works on the decimal representation to avoid 1.005 issues
+  function roundTo(x, d, mode){
+    if(!isFinite(x)) return x;
+    x = clean(x);
+    var neg = x < 0, a = Math.abs(x);
+    var s = a.toFixed(12).replace(/0+$/,''); // plain decimal string
+    var parts = s.split('.'), ip = parts[0], fp = (parts[1]||'');
+    var digits = BigInt(ip + fp.padEnd(d,'0').slice(0,d));
+    var rest = fp.slice(d);
+    var hasRest = /[1-9]/.test(rest);
+    var first = rest.length ? Number(rest[0]) : 0;
+    if(mode==='up'){ if(hasRest) digits += 1n; }
+    else if(mode==='down'){ /* truncate */ }
+    else { if(first>=5) digits += 1n; }
+    var str = digits.toString().padStart(d+1,'0');
+    var out = d ? str.slice(0,-d)+'.'+str.slice(-d) : str;
+    var n = Number(out);
+    return neg ? -n : n;
+  }
+  // expression evaluator. tokens: numbers, + - × ÷ ( ) and postfix %
+  function tokenize(s){
+    var t=[], i=0, m;
+    s = s.replace(/\s+/g,'');
+    while(i<s.length){
+      var c=s[i];
+      if(/[0-9.]/.test(c)){ m=/^[0-9]*\.?[0-9]*/.exec(s.slice(i))[0]; if(m==='.'||m==='') throw new Error('num'); t.push({n:parseFloat(m)}); i+=m.length; }
+      else if('+−-×÷*/()%'.indexOf(c)>=0){ t.push({o: c==='-'?'−':c==='*'?'×':c==='/'?'÷':c}); i++; }
+      else throw new Error('char');
+    }
+    return t;
+  }
+  function evaluate(src){
+    var t=tokenize(src), p=0;
+    function peek(){return t[p];}
+    function isO(o){return t[p] && t[p].o===o;}
+    function factor(){ // returns {v,p}
+      var neg=false, tk=peek();
+      if(!tk) throw new Error('end');
+      while(isO('−')||isO('+')){ if(isO('−')) neg=!neg; p++; }
+      var v;
+      tk=peek();
+      if(!tk) throw new Error('end');
+      if(tk.n!==undefined){ v=tk.n; p++; }
+      else if(isO('(')){ p++; v=expr().v; if(!isO(')')) throw new Error('paren'); p++; }
+      else throw new Error('syntax');
+      var pct=false;
+      while(isO('%')){ p++; if(pct){ v=v/100; } pct=true; }
+      if(neg) v=-v;
+      return {v:v,p:pct};
+    }
+    function term(){
+      var a=factor();
+      if(!(isO('×')||isO('÷'))) return a;
+      var v = a.p ? a.v/100 : a.v;
+      while(isO('×')||isO('÷')){
+        var op=t[p].o; p++;
+        var b=factor(); var bv=b.p ? b.v/100 : b.v;
+        if(op==='×') v=v*bv; else { if(bv===0) throw new Error('div0'); v=v/bv; }
+      }
+      return {v:v,p:false};
+    }
+    function expr(){
+      var a=term(); var v = a.p ? a.v/100 : a.v;
+      while(isO('+')||isO('−')){
+        var op=t[p].o; p++;
+        var b=term();
+        var bv = b.p ? v*b.v/100 : b.v;   // a + b%  => a + a*b/100
+        v = op==='+' ? v+bv : v-bv;
+      }
+      return {v:v,p:false};
+    }
+    var r=expr();
+    if(p<t.length) throw new Error('trailing');
+    return clean(r.v);
+  }
+  // auto-close open parentheses for live evaluation
+  function autoClose(s){ var o=0,c=0; for(var i=0;i<s.length;i++){ if(s[i]==='(')o++; else if(s[i]===')')c++; } return s + ')'.repeat(Math.max(0,o-c)); }
+  // tax calculations (rate in percent)
+  function taxAdd(sub, rate, d, mode){
+    var s = roundTo(sub,d,mode), tax = roundTo(s*rate/100,d,mode);
+    return {sub:s, tax:tax, total: clean(s+tax)};
+  }
+  function taxRemove(gross, rate, d, mode){
+    var g = roundTo(gross,d,mode), net = roundTo(g/(1+rate/100),d,mode);
+    return {gross:g, tax: clean(g-net), net:net};
+  }
+  var api={clean:clean,roundTo:roundTo,evaluate:evaluate,autoClose:autoClose,taxAdd:taxAdd,taxRemove:taxRemove};
+  if(typeof module!=='undefined') module.exports=api; else root.ZC=api;
+})(typeof window!=='undefined'?window:globalThis);
+/*CORE-END*/
+
+/*UI-START*/
+(function(){
+  'use strict';
+  if(typeof document==='undefined') return;
+  var ZC=window.ZC, $=function(i){return document.getElementById(i);};
+  var KEY='zeroclc.v1';
+  var S={r1:15,r2:5,dec:2,rnd:'half',sep:true,light:false,vib:false,rate:1};
+  var tape=[];      // {t:'expr'|'res'|'line'|'tot', a:text, b:text}
+  var expr='', fresh=false, mem=0, ans=0;
+  try{ var sv=JSON.parse(localStorage.getItem(KEY)||'null'); if(sv){ Object.assign(S,sv.S||{}); tape=sv.tape||[]; mem=sv.mem||0; ans=sv.ans||0; } }catch(e){}
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify({S:S,tape:tape.slice(-300),mem:mem,ans:ans})); }catch(e){} }
+
+  function fmtNum(n){
+    if(!isFinite(n)) return 'خطأ';
+    var d=S.dec, neg=n<0;
+    var str=Math.abs(n).toFixed(Math.max(d,0));
+    // keep extra digits for non-tax results only when they exist (up to 8), trimmed
+    var full=String(ZC.clean(Math.abs(n)));
+    if(!/e/.test(full)){ var fd=(full.split('.')[1]||'').length; if(fd>d) str=Math.abs(n).toFixed(Math.min(fd,8)); }
+    var parts=str.split('.'); var ip=parts[0];
+    if(S.sep) ip=ip.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+    return (neg?'−':'')+ip+(parts[1]?'.'+parts[1]:'');
+  }
+  function fmtExpr(s){ // add thousands separators to typed numbers
+    if(!S.sep) return s;
+    return s.replace(/\d+(\.\d*)?/g,function(m){ var p=m.split('.'); p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,','); return p.join('.'); });
+  }
+  function rateVal(){ return S.rate===2?S.r2:S.r1; }
+  function toast(m){ var t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(function(){t.classList.remove('on');},1500); }
+  function buzz(){ if(S.vib&&navigator.vibrate) try{navigator.vibrate(8);}catch(e){} }
+
+  function liveValue(){
+    if(!expr) return null;
+    try{ var s=ZC.autoClose(expr).replace(/[+−×÷(]+$/,''); if(!s) return null; return ZC.evaluate(ZC.autoClose(s)); }catch(e){ return null; }
+  }
+  function render(){
+    $('disp').textContent = expr ? fmtExpr(expr) : '0';
+    var lv=liveValue();
+    var isPlain=/^[0-9.]+$/.test(expr);
+    $('prev').textContent = (lv!==null && expr && !isPlain) ? '= '+fmtNum(lv) : '';
+    $('rateName').textContent='ضريبة '+S.rate; $('rateVal').textContent=ZC.clean(rateVal())+'%';
+    $('mem').classList.toggle('on',mem!==0); $('mem').textContent='M '+fmtNum(mem);
+    var h='';
+    if(!tape.length) h='<div class="empty">الشريط فاضي. اكتب مبلغ واضغط ضريبة + أو ضريبة −</div>';
+    tape.forEach(function(r){
+      if(r.t==='expr') h+='<div class="ln expr">'+esc(r.a)+'</div>';
+      else h+='<div class="ln '+r.t+'"><span>'+esc(r.a)+'</span><span>'+esc(r.b)+'</span></div>';
+    });
+    var el=$('tape'); el.innerHTML=h; el.scrollTop=el.scrollHeight;
+  }
+  function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+
+  function setResult(v){ ans=v; expr=String(ZC.clean(v)); fresh=true; save(); render(); }
+
+  function press(k){
+    buzz();
+    var last=expr.slice(-1);
+    if(/^[0-9]$/.test(k)||k==='00'){
+      if(fresh){ expr=''; fresh=false; }
+      if(last===')'||last==='%') expr+='×';
+      // avoid leading zeros like 007
+      var m=/[0-9.]*$/.exec(expr)[0];
+      if(m==='0' && k!=='.') expr=expr.slice(0,-1);
+      if(k==='00' && (m===''||m==='0')) k='0';
+      if(m.replace('.','').length>=15) return;
+      expr+=k;
+    }
+    else if(k==='.'){
+      if(fresh){ expr=''; fresh=false; }
+      var m2=/[0-9.]*$/.exec(expr)[0];
+      if(m2.indexOf('.')>=0) return;
+      if(last===')'||last==='%') expr+='×';
+      expr+= (m2===''?'0.':'.');
+    }
+    else if(k==='+'||k==='−'||k==='×'||k==='÷'){
+      fresh=false;
+      if(!expr){ if(k==='−') expr='−'; else if(ans) expr=String(ZC.clean(ans))+k; else return; }
+      else if(/[+−×÷]$/.test(expr)) expr=expr.slice(0,-1)+k;
+      else if(last==='('){ if(k==='−') expr+=k; }
+      else expr+=k;
+    }
+    else if(k==='%'){ fresh=false; if(/[0-9)]$/.test(expr)) expr+='%'; }
+    else if(k==='('){ if(fresh){expr='';fresh=false;} if(/[0-9.)%]$/.test(expr)) expr+='×'; expr+='('; }
+    else if(k===')'){ var o=(expr.match(/\(/g)||[]).length, c=(expr.match(/\)/g)||[]).length; if(o>c && /[0-9)%]$/.test(expr)) expr+=')'; }
+    else if(k==='BS'){ fresh=false; expr=expr.slice(0,-1); }
+    else if(k==='C'){ if(expr){ expr=''; fresh=false; } else { tape=[]; ans=0; toast('تم مسح السجل'); } }
+    else if(k==='='){ equals(); return; }
+    else if(k==='Ans'){ if(fresh){expr='';fresh=false;} if(/[0-9.)%]$/.test(expr)) expr+='×'; expr+=String(ZC.clean(ans)); }
+    else if(k==='M+'||k==='M-'){ var v=currentValue(); if(v===null) return toast('اكتب رقم الأول'); mem=ZC.clean(k==='M+'?mem+v:mem-v); toast('الذاكرة '+fmtNum(mem)); save(); }
+    else if(k==='MR'){ if(fresh){expr='';fresh=false;} if(/[0-9.)%]$/.test(expr)) expr+='×'; expr+=String(ZC.clean(mem)); }
+    else if(k==='MC'){ mem=0; toast('اتمسحت الذاكرة'); save(); }
+    else if(k==='TAX+'||k==='TAX-'){ tax(k==='TAX+'); return; }
+    render();
+  }
+  function currentValue(){ var v=liveValue(); if(v===null && !expr) return null; return v; }
+  function equals(){
+    var v; try{ v=ZC.evaluate(ZC.autoClose(expr.replace(/[+−×÷(]+$/,''))); }catch(e){ if(!expr) return; toast(e.message==='div0'?'القسمة على صفر':'العملية غير صحيحة'); return; }
+    if(/^[0-9.]+$/.test(expr)) { return; }
+    tape.push({t:'expr',a:fmtExpr(expr)}); tape.push({t:'res',a:'=',b:fmtNum(v)});
+    setResult(v);
+  }
+  function tax(add){
+    var v=liveValue();
+    if(v===null){ if(!expr && ans) v=ans; else return toast('اكتب المبلغ الأول'); }
+    var r=rateVal(), rs=ZC.clean(r)+'%';
+    if(expr && !/^[0-9.]+$/.test(expr)) tape.push({t:'expr',a:fmtExpr(expr)});
+    var out;
+    if(add){
+      var x=ZC.taxAdd(v,r,S.dec,S.rnd);
+      tape.push({t:'line',a:'قبل الضريبة',b:fmtNum(x.sub)});
+      tape.push({t:'line',a:'أضف ضريبة '+rs,b:fmtNum(x.tax)});
+      tape.push({t:'tot',a:'الإجمالي',b:fmtNum(x.total)}); out=x.total;
+    } else {
+      var y=ZC.taxRemove(v,r,S.dec,S.rnd);
+      tape.push({t:'line',a:'الإجمالي (شامل)',b:fmtNum(y.gross)});
+      tape.push({t:'line',a:'اخصم ضريبة '+rs,b:fmtNum(y.tax)});
+      tape.push({t:'tot',a:'قبل الضريبة',b:fmtNum(y.net)}); out=y.net;
+    }
+    buzz(); setResult(out);
+  }
+
+  document.querySelector('.pad').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-k]'); if(b) press(b.getAttribute('data-k'));
+  });
+  $('bRate').addEventListener('click',function(){ S.rate=S.rate===1?2:1; save(); render(); toast('ضريبة '+S.rate+': '+ZC.clean(rateVal())+'%'); });
+  $('bClr').addEventListener('click',function(){ if(!tape.length) return; if(confirm('مسح سجل العمليات؟')){ tape=[]; save(); render(); } });
+  $('bShare').addEventListener('click',function(){
+    var txt=tape.map(function(r){return r.t==='expr'?r.a:r.a+'  '+r.b;}).join('\n');
+    if(!txt) return toast('مفيش حاجة تتشارك');
+    if(navigator.share){ navigator.share({text:txt}).catch(function(){}); }
+    else if(navigator.clipboard){ navigator.clipboard.writeText(txt).then(function(){toast('اتنسخ');},function(){toast('تعذر النسخ');}); }
+    else toast('المشاركة مش مدعومة هنا');
+  });
+  // tap a total/result in the tape to put it back in the input
+  $('tape').addEventListener('click',function(e){
+    var ln=e.target.closest('.ln'); if(!ln||ln.classList.contains('expr')) return;
+    var v=ln.lastChild.textContent.replace(/[,]/g,'').replace('−','-');
+    var n=parseFloat(v); if(isNaN(n)) return;
+    if(fresh||!expr){ expr=String(ZC.clean(n)); fresh=true; } else { expr+= (/[0-9.)%]$/.test(expr)?'×':'')+String(ZC.clean(n)); }
+    render();
+  });
+  // settings
+  function openSet(){
+    $('s_r1').value=S.r1; $('s_r2').value=S.r2; $('s_dec').value=S.dec; $('s_rnd').value=S.rnd;
+    $('s_sep').checked=S.sep; $('s_light').checked=S.light; $('s_vib').checked=S.vib; $('sbg').classList.add('on');
+  }
+  function closeSet(){ $('sbg').classList.remove('on'); }
+  function applySet(){
+    var a=parseFloat($('s_r1').value), b=parseFloat($('s_r2').value);
+    if(isFinite(a)&&a>=0) S.r1=a; if(isFinite(b)&&b>=0) S.r2=b;
+    S.dec=parseInt($('s_dec').value,10); S.rnd=$('s_rnd').value;
+    S.sep=$('s_sep').checked; S.light=$('s_light').checked; S.vib=$('s_vib').checked;
+    document.body.classList.toggle('light',S.light); save(); render();
+  }
+  $('bSet').addEventListener('click',openSet);
+  $('s_close').addEventListener('click',function(){applySet();closeSet();});
+  $('sbg').addEventListener('click',function(e){ if(e.target===$('sbg')){applySet();closeSet();} });
+  ['s_r1','s_r2','s_dec','s_rnd','s_sep','s_light','s_vib'].forEach(function(i){ $(i).addEventListener('change',applySet); });
+  // keyboard support (desktop)
+  document.addEventListener('keydown',function(e){
+    if($('sbg').classList.contains('on')) return;
+    var k=e.key, m={'*':'×','/':'÷','-':'−','Enter':'=','Backspace':'BS','Escape':'C','Delete':'C'};
+    if(m[k]) k=m[k];
+    if(/^[0-9.+×÷−%()=]$/.test(k)||k==='BS'||k==='C'){ e.preventDefault(); press(k); }
+  });
+  document.body.classList.toggle('light',S.light);
+  render();
+  window.__zc={press:press,state:function(){return {expr:expr,tape:tape,mem:mem,ans:ans,S:S};}};
+})();
+/*UI-END*/
+</script>
+</body>
+</html>
