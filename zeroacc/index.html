@@ -144,7 +144,7 @@ button:hover{filter:brightness(.96)}.p:hover,.g:hover,.r:hover{filter:brightness
 <div id="toast" hidden><span id="tst"></span></div>
 <script>
 // ===== الحالة والأدوات العامة =====
-const V='5.2.0',KEY='zeroacc1',$=i=>document.getElementById(i);
+const V='5.3.0',KEY='zeroacc1',$=i=>document.getElementById(i);
 let L=Object.assign({th:'l',cur:'ر.س'},JSON.parse(localStorage.getItem(KEY)||'{}'));
 let view='home',sq='',DIP=null,_cs=null,LSOK=1,IDBOK=0;
 // حفظ مع تنبيه عند امتلاء التخزين المحلي بدل الفشل الصامت
@@ -202,7 +202,7 @@ brand();if(standalone())$('bins').style.display='none';
 // ===== Zero 4.0: الترحيل من 3.x وتجهيز البيانات =====
 function normL(){L.acc=L.acc||[];L.je=L.je||[];L.items=L.items||[];L.parties=L.parties||[];L.docs=L.docs||[];L.fa=L.fa||[];L.pp=L.pp||[];L.cls=L.cls||[];if(L.td==null)L.td=30;
 L.seq=L.seq||{};L.sys=L.sys||{};L.brs=L.brs||[];
-L.co=Object.assign({n:'',cr:'',addr:'',ph:'',br:'',vat:{SA:'',EG:''}},L.co||{});
+L.co=Object.assign({n:'',cr:'',addr:'',ph:'',br:'',logo:'',vat:{SA:'',EG:''}},L.co||{});setTimeout(()=>{try{logoLoad()}catch(e){}},0);
 L.cn=L.cn||'SA';if(L.rate==null)L.rate=15;L.pt=L.pt||'th';L.inc=L.inc||0}normL();
 const rid=()=>Date.now()+''+Math.floor(Math.random()*1e4)+Math.random().toString(36).slice(2,5);
 
@@ -643,6 +643,10 @@ function delDoc(i){const d=L.docs.find(x=>x.i==i);if(!d)return;if(lk(d.d))return
 function tlv(a){const e=new TextEncoder();let o=[];a.forEach((v,i)=>{const b=e.encode(String(v).slice(0,120));o.push(i+1,b.length,...b)});return btoa(String.fromCharCode(...o))}
 function qrSvg(t,px){const q=qrcode(0,'M');q.addData(t);q.make();const n=q.getModuleCount();let p='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))p+=`M${c} ${r}h1v1h-1z`;
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ${n+4} ${n+4}" width="${px}" height="${px}" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${n+4}" height="${n+4}" fill="#fff"/><path d="${p}" fill="#000"/></svg>`}
+let _logoImg=null;
+function logoLoad(){const s=L.co&&L.co.logo;_logoImg=null;if(!s)return;const i=new Image();i.onload=()=>{_logoImg=i};i.src=s}
+function logoDim(mw,mh){const i=_logoImg;if(!i||!i.naturalWidth)return null;const k=Math.min(mw/i.naturalWidth,mh/i.naturalHeight,1);return{w:i.naturalWidth*k,h:i.naturalHeight*k}}
+const logoTag=(mh,mw)=>L.co.logo?`<img src="${L.co.logo}" style="max-height:${mh}px;max-width:${mw}px;display:block;margin:0 auto 4px">`:'';
 const coVat=cn=>(L.co.vat&&typeof L.co.vat=='object'?L.co.vat[cn]:L.co.vat)||'';
 function qrText(d){const c=L.co;if(d.cn=='EG')return `TRN:${coVat('EG')||'-'}|INV:${d.no}|DT:${d.t}|TOT:${d.tot.toFixed(2)}|VAT:${d.vat.toFixed(2)}|CUR:EGP`;
  return tlv([c.n||'-',coVat('SA')||'-',d.t,d.tot.toFixed(2),d.vat.toFixed(2)])}
@@ -658,15 +662,15 @@ function invHTML(d,ty){const c=L.co,cn=CN[d.cn||'SA'],p=d.p?partyOf(d.p):null,r=
  const qr=tx?`<div class="qr">${qrSvg(qrText(d),ty=='th'?150:110)}</div>`:'';
  const pay={cash:'نقدي',bank:'بنك / شبكة',credit:'آجل'}[d.pay]||'';
  const discRow=d.disc?`<tr><td>الخصم</td><td>‎-${fn2(d.disc)}</td></tr>`:'';
- if(isV){return `<div class="inv a4"><div class="ih"><div><b style="font-size:18px">${esc(c.n||'اسم المنشأة')}</b><br>${esc(c.addr)}${cv?'<br>'+cn.tax+': '+esc(cv):''}</div><div style="text-align:left"><b style="font-size:20px">${T[0]}</b><br>${T[1]}</div></div>
+ if(isV){return `<div class="inv a4"><div class="ih"><div>${logoTag(70,180).replace('margin:0 auto 4px','margin:0 0 4px auto')}<b style="font-size:18px">${esc(c.n||'اسم المنشأة')}</b><br>${esc(c.addr)}${cv?'<br>'+cn.tax+': '+esc(cv):''}</div><div style="text-align:left"><b style="font-size:20px">${T[0]}</b><br>${T[1]}</div></div>
   <table class="im"><tr><td>رقم السند</td><td>${esc(d.no)}</td><td>التاريخ</td><td>${d.d}</td></tr><tr><td>${d.k=='rc'?'استلمنا من':'دفعنا إلى'}</td><td>${esc(p?p.n:'')}</td><td>طريقة السداد</td><td>${d.pay=='bank'?'بنك':'نقدي'}</td></tr><tr><td>المبلغ</td><td colspan="3"><b style="font-size:18px">${fm(d.tot,cur)}</b></td></tr><tr><td>البيان</td><td colspan="3">${esc(d.o)||'-'}</td></tr></table>
   <div style="display:flex;justify-content:space-between;margin-top:50px"><div>توقيع المستلم: ........................</div><div>توقيع المحاسب: ........................</div></div></div>`}
- if(ty=='th'){return `<div class="inv th"><div class="c"><b style="font-size:15px">${esc(c.n||'اسم المنشأة')}</b>${c.br?'<br>'+esc(c.br):''}${c.addr?'<br>'+esc(c.addr):''}${cv?'<br>'+cn.tax+': '+esc(cv):''}${c.ph?'<br>'+esc(c.ph):''}</div><hr>
+ if(ty=='th'){return `<div class="inv th"><div class="c">${logoTag(56,140)}<b style="font-size:15px">${esc(c.n||'اسم المنشأة')}</b>${c.br?'<br>'+esc(c.br):''}${c.addr?'<br>'+esc(c.addr):''}${cv?'<br>'+cn.tax+': '+esc(cv):''}${c.ph?'<br>'+esc(c.ph):''}</div><hr>
   <div class="c"><b>${ttl}</b><br><small>${tte}</small></div>
   <table class="im"><tr><td>رقم الفاتورة</td><td>${esc(d.no)}</td></tr><tr><td>التاريخ</td><td>${d.d} ${tm}</td></tr>${p?`<tr><td>العميل</td><td>${esc(p.n)}</td></tr>`:''}<tr><td>الدفع</td><td>${pay}${d.pay=='credit'&&d.paid?' ('+fn2(d.paid)+' مدفوع)':''}</td></tr>${d.ref?`<tr><td>إلغاء لـ</td><td>${esc(d.ref)}</td></tr>`:''}</table><hr>
   <table class="it"><tr><th style="text-align:right">الصنف</th><th>كمية</th><th>سعر</th><th>إجمالي</th></tr>${d.ls.map(l=>{const x=ln(l);return `<tr><td style="text-align:right">${esc(l.n)}${l.sn?'<br><small>'+l.sn.map(esc).join(' ')+'</small>':''}</td><td>${l.q}</td><td>${fn2(x.tot/l.q)}</td><td>${fn2(x.tot)}</td></tr>`}).join('')}</table><hr>
-  <table class="im">${d.disc?`<tr><td>الإجمالي قبل الخصم</td><td>${fn2(r2(d.net+d.disc))}</td></tr>`:''}${discRow}<tr><td>الإجمالي بدون الضريبة</td><td>${fn2(d.net)}</td></tr><tr><td>ضريبة القيمة المضافة ${r}%</td><td>${fn2(d.vat)}</td></tr><tr><td><b>الإجمالي شامل الضريبة</b></td><td><b>${fn2(d.tot)} ${esc(cur)}</b></td></tr></table>${qr}<div class="c"><small>شكرا لتعاملكم معنا</small></div></div>`}
- return `<div class="inv a4"><div class="ih"><div><b style="font-size:19px">${esc(c.n||'اسم المنشأة')}</b>${c.br?'<br>'+esc(c.br):''}<br>${esc(c.addr)}<br>${cn.tax} / ${cn.en}: <b>${esc(cv)||'-'}</b>${c.cr?'<br>السجل التجاري: '+esc(c.cr):''}${c.ph?'<br>'+esc(c.ph):''}</div>
+  <table class="im">${d.disc?`<tr><td>الإجمالي قبل الخصم</td><td>${fn2(r2(d.net+d.disc))}</td></tr>`:''}${discRow}<tr><td>الإجمالي بدون الضريبة</td><td>${fn2(d.net)}</td></tr><tr><td>ضريبة القيمة المضافة ${r}%</td><td>${fn2(d.vat)}</td></tr><tr><td><b>الإجمالي شامل الضريبة</b></td><td><b>${fn2(d.tot)} ${esc(cur)}</b></td></tr></table>${qr}<div class="c"><small>${d.k=='pi'||d.k=='pr'?'':'شكرا لتعاملكم معنا'}</small></div></div>`}
+ return `<div class="inv a4"><div class="ih"><div>${logoTag(70,180).replace('margin:0 auto 4px','margin:0 0 4px auto')}<b style="font-size:19px">${esc(c.n||'اسم المنشأة')}</b>${c.br?'<br>'+esc(c.br):''}<br>${esc(c.addr)}<br>${cn.tax} / ${cn.en}: <b>${esc(cv)||'-'}</b>${c.cr?'<br>السجل التجاري: '+esc(c.cr):''}${c.ph?'<br>'+esc(c.ph):''}</div>
   <div style="text-align:left"><b style="font-size:22px">${ttl}</b><br><span style="font-size:15px">${tte}</span></div></div>
   <table class="im"><tr><td>رقم الفاتورة / Invoice No.</td><td>${esc(d.no)}</td><td>تاريخ الإصدار / Issue Date</td><td>${d.d}${tm?' '+tm:''}</td></tr>
   <tr><td>تاريخ التوريد / Supply Date</td><td>${d.d}</td><td>طريقة الدفع / Payment</td><td>${pay}${d.pay=='credit'&&d.paid?'، مدفوع '+fn2(d.paid):''}</td></tr>${d.ref?`<tr><td>إلغاء للمستند / Cancels</td><td colspan="3">${esc(d.ref)}</td></tr>`:''}</table>
@@ -698,6 +702,7 @@ function invCanvas(d,ty){
  const qrCv=size=>{const q=qrcode(0,'M');q.addData(qrText(d));q.make();const n=q.getModuleCount(),f=size/(n+4),c2=document.createElement('canvas');c2.width=c2.height=size;const g=c2.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,size,size);g.translate(2*f,2*f);q.renderTo2dContext(g,f);return c2};
  let y=M;
  if(ty=='th'){
+  {const g=logoDim(140,56);if(g){x.drawImage(_logoImg,(W-g.w)/2,y,g.w,g.h);y+=g.h+6}}
   txt(c.n||'اسم المنشأة',W/2,y+8,{b:1,s:15,a:'center'});y+=24;
   if(c.br){txt(c.br,W/2,y+6,{s:12,a:'center'});y+=17}
   if(c.addr){txt(c.addr,W/2,y+6,{s:12,a:'center'});y+=17}
@@ -723,12 +728,12 @@ function invCanvas(d,ty){
   if(d.disc){tr2('الإجمالي قبل الخصم',fn2(r2(d.net+d.disc)));tr2('الخصم','\u200E-'+fn2(d.disc))}
   tr2('الإجمالي بدون الضريبة',fn2(d.net));tr2('ضريبة القيمة المضافة '+r+'%',fn2(d.vat));tr2('الإجمالي شامل الضريبة',fn2(d.tot)+' '+cur,1);
   y+=6;if(tx){x.drawImage(qrCv(150),(W-150)/2,y,150,150);y+=156}
-  txt('شكرا لتعاملكم معنا',W/2,y+6,{s:11,a:'center'});y+=16;
+  if(d.k!='pi'&&d.k!='pr'){txt('شكرا لتعاملكم معنا',W/2,y+6,{s:11,a:'center'});y+=16}
  }else{
   // الترويسة
   const rt=[{t:c.n||'اسم المنشأة',b:1,s:19}];if(c.br)rt.push({t:c.br,s:12});if(c.addr)rt.push({t:c.addr,s:12});
   rt.push({t:cn.tax+' / '+cn.en+': '+(cvat||'-'),s:12,b:1});if(c.cr)rt.push({t:'السجل التجاري: '+c.cr,s:12});if(c.ph)rt.push({t:c.ph,s:12});
-  let hy=y;rt.forEach(l2=>{txt(l2.t,W-M,hy+8,l2);hy+=l2.s+7});
+  let hy=y;{const g=logoDim(180,70);if(g){x.drawImage(_logoImg,W-M-g.w,hy,g.w,g.h);hy+=g.h+6}}rt.forEach(l2=>{txt(l2.t,W-M,hy+8,l2);hy+=l2.s+7});
   txt(ttl,M,y+11,{b:1,s:22,a:'left'});txt(tte,M,y+36,{s:15,a:'left'});
   y=Math.max(hy,y+50)+8;x.fillStyle='#0891b2';x.fillRect(M,y,CW,3);y+=15;
   const lw1=175,lw2=175,vw=(CW-lw1-lw2)/2;
@@ -1117,15 +1122,22 @@ function sSt(){const sz=JSON.stringify(L).length,mb=(sz/1048576).toFixed(2);
  navigator.storage?.estimate?.().then(e=>{if($('sq')&&e.quota)$('sq').textContent='مساحة المتصفح: '+(e.usage/1048576).toFixed(1)+' ميجا مستخدمة من '+(e.quota/1048576).toFixed(0)+' ميجا متاحة'})}
 function sWipe(){mod(`<h3>${ico('trash')} مسح كل البيانات</h3><p class="no">سيتم حذف كل المستندات والأطراف والأصناف والحسابات والقيود نهائيا. بيانات المنشأة والإعدادات تبقى.</p>
  <div class="row"><button class="r" onclick="if(confirm('مسح كل البيانات نهائيا؟')&&confirm('متأكد؟ خذ نسخة احتياطية أولا')){L=Object.assign({},L,{acc:[],je:[],items:[],parties:[],docs:[],seq:{},sys:{},fa:[],pp:[],cls:[],lock:'',seeded:0});L.z4=1;L.z5=1;L.z51=1;save();$('md').hidden=true;toast('تم المسح');location.reload()}">تأكيد المسح النهائي</button><button onclick="md.hidden=1">إلغاء</button></div>`)}
-function sCo(){const c=L.co;mod(`<h3>${ico('branch')} بيانات المنشأة</h3><small class="m">تظهر في رأس الفاتورة. لكل دولة رقمها الضريبي الخاص.</small>
+window._lg=undefined;
+function sCo(){const c=L.co;window._lg=undefined;mod(`<h3>${ico('branch')} بيانات المنشأة</h3><small class="m">تظهر في رأس الفاتورة. لكل دولة رقمها الضريبي الخاص.</small>
+ <div id="lgb" style="text-align:center;margin:6px 0">${c.logo?`<img id="lgp" src="${c.logo}" style="max-height:80px;max-width:180px;display:block;margin:0 auto 6px">`:''}<label class="b" style="display:inline-block;padding:8px 14px;border:1px solid #cbd5e1;border-radius:10px"><span id="lgt">${c.logo?'تغيير الشعار':'رفع شعار المنشأة'}</span><input type="file" id="lgf" accept="image/*" hidden onchange="logoPick(this)"></label> <button type="button" onclick="logoDel()" ${c.logo?'':'id="lgd" hidden'}>حذف الشعار</button></div>
  <input id="co1" placeholder="اسم المنشأة" value="${esc(c.n)}">
  <input id="co2" placeholder="${CN.SA.tax} السعودي (${CN.SA.hint})" inputmode="numeric" value="${esc(coVat('SA'))}" oninput="vatInp(this,'SA')">
  <input id="co7" placeholder="${CN.EG.tax} المصري (${CN.EG.hint})" inputmode="numeric" value="${esc(coVat('EG'))}" oninput="vatInp(this,'EG')">
  <input id="co3" placeholder="السجل التجاري" value="${esc(c.cr)}"><input id="co4" placeholder="العنوان" value="${esc(c.addr)}"><input id="co5" placeholder="الفرع (يظهر في الترويسة)" value="${esc(c.br)}"><input id="co6" placeholder="الجوال" value="${esc(c.ph)}">
  <div class="row"><button class="p" onclick="coSv()">حفظ</button><button onclick="md.hidden=1">إلغاء</button></div>`)}
+function logoPick(inp){const f=inp.files&&inp.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{const k=Math.min(1,320/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*k)),h=Math.max(1,Math.round(im.naturalHeight*k)),cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);
+  window._lg=cv.toDataURL('image/jpeg',.9);let p=$('lgp');if(!p){p=document.createElement('img');p.id='lgp';p.style.cssText='max-height:80px;max-width:180px;display:block;margin:0 auto 6px';$('lgb').prepend(p)}p.src=window._lg;$('lgt').textContent='تغيير الشعار'};
+ im.onerror=()=>{URL.revokeObjectURL(u);toast('تعذر قراءة الصورة، جرب صورة أخرى')};im.src=u}
+function logoDel(){window._lg='';const p=$('lgp');if(p)p.remove();$('lgt').textContent='رفع شعار المنشأة';const d=$('lgf');if(d)d.value=''}
 function coSv(){const v1=vatDigits($('co2').value),e1=vatErr(v1,'SA');if(e1)return toast(e1);
  const v2=vatDigits($('co7').value),e2=vatErr(v2,'EG');if(e2)return toast(e2);
- L.co={n:$('co1').value.trim(),vat:{SA:v1,EG:v2},cr:$('co3').value.trim(),addr:$('co4').value.trim(),br:$('co5').value.trim(),ph:$('co6').value.trim()};
+ L.co={n:$('co1').value.trim(),vat:{SA:v1,EG:v2},cr:$('co3').value.trim(),addr:$('co4').value.trim(),br:$('co5').value.trim(),ph:$('co6').value.trim(),logo:window._lg!==undefined?window._lg:(L.co.logo||'')};logoLoad();
  save();md.hidden=1;toast('تم الحفظ');render()}
 const CNOTE={SA:'الفاتورة المبسطة والضريبية بكيو آر بصيغة هيئة الزكاة (TLV). الربط مع منصة فاتورة (المرحلة الثانية) غير متاح بدون خادم.',EG:'الفاتورة مطابقة في الشكل والبيانات. الربط مع منظومة الفاتورة الإلكترونية لمصلحة الضرائب غير متاح بدون خادم.'};
 function sCn(){mod(`<h3>${ico('globe')} الدولة والضريبة</h3><div class="seg"><a class="${L.cn=='SA'?'onl':''}" onclick="setCn('SA')">السعودية</a><a class="${L.cn=='EG'?'onl':''}" onclick="setCn('EG')">مصر</a></div>
