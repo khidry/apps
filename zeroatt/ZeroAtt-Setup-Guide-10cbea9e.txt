@@ -1,0 +1,33 @@
+ZeroAtt v1.0.0 - دليل التركيب السريع / Quick setup
+
+*** للمالك (مرة واحدة) / Owner (once) ***
+1. ارفع مجلد zeroatt (index.html + sw.js) إلى موقعك: apps.khidry.com/zeroatt/
+   Upload the zeroatt folder (index.html + sw.js) next to zeroacc. Do not touch the InOut repo.
+2. افتح الرابط. اضغط "إنشاء نشاطي" واتبع الخطوات الستة داخل التطبيق:
+   Open the link, press "Set up my business", follow the 6 steps in the app:
+   - Google Sheet جديدة (sheets.new) > Extensions > Apps Script
+   - امسح الكود > "نسخ الكود" من التطبيق > الصق > Save
+     (الملف ZeroAtt-Code.gs.txt هو نفس الكود احتياطاً / same code as a fallback)
+   - Deploy > New deployment > Web app > Execute as: Me, Who has access: Anyone > Deploy > Authorize
+   - انسخ رابط /exec والصقه في التطبيق / paste the /exec URL in the app
+3. اكتب اسم النشاط وكلمة سر المالك (6 أحرف+). Business name + owner password (6+ chars).
+4. الإعدادات: أضف الفرع (زر "استخدم موقعي الحالي" وأنت واقف في المحل) وحدد أيام الأوف.
+   Settings: add the branch (press "Use my current location" while standing in the shop), set weekly off days.
+5. الموظفون: "موظف جديد" > شارك رابط الدعوة (واتساب). الرابط يعمل مرة واحدة.
+   Staff: "New employee" > share the invite link. It works once.
+6. شاشة البوابة: الإعدادات > "فتح شاشة البوابة" على تابلت في المحل (كلمة سر المالك مرة واحدة).
+   Gate screen: Settings > "Open gate screen" on a tablet at the shop (owner password once).
+
+*** للموظف / Employee ***
+1. يفتح رابط الدعوة > يختار رقم سري (4-8 أرقام) > يضيف التطبيق للشاشة الرئيسية.
+2. عند الحضور: يمسح QR البوابة بكاميرا الهاتف > يكتب رقمه السري > "تسجيل حضور" (ويسمح بالموقع).
+3. عند الانصراف: نفس الخطوات > "تسجيل انصراف".
+
+*** ملاحظات مهمة / Important ***
+- بعد أي تعديل في الكود: Apps Script > Deploy > Manage deployments > Edit > New version.
+  After editing the script code: Deploy > Manage deployments > Edit > New version.
+- كلمة السر لا تُسترجع من التطبيق. للاستعادة: Apps Script > Project Settings > Script properties > امسح adm.
+  The password cannot be recovered in the app. To reset: Project Settings > Script properties > delete "adm".
+- الحماية: كود بوابة يتغير كل دقيقتين + ربط الهاتف + رقم سري + فحص الموقع. لا يمنع الغش 100% (انتحال موقع / مشاركة الكود بصورة).
+  Protection = rotating gate code + phone binding + PIN + location check. Not 100% fraud-proof.
+- خذ نسخة احتياطية JSON من الإعدادات بشكل دوري. Export a JSON backup from Settings regularly.

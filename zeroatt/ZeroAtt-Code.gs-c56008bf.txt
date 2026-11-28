@@ -1,0 +1,289 @@
+/* ZeroAtt backend v1.0.0 - Google Apps Script.
+   Deploy as Web app: Execute as "Me", Who has access "Anyone". Data lives in the Google Sheet this script is attached to. */
+var V = '1.0.0';
+var WIN = 120000; // gate code window: 2 minutes
+var SH = {
+  Employees: ['id', 'name', 'pin', 'tok', 'invite', 'start', 'end', 'branch', 'active', 'note', 'created'],
+  Punches: ['id', 'emp', 'type', 'ts', 'lat', 'lng', 'acc', 'branch', 'src', 'by', 'note'],
+  Leaves: ['id', 'emp', 'date', 'kind', 'note'],
+  Audit: ['ts', 'who', 'act', 'detail']
+};
+var TEXTCOLS = { Employees: ['id', 'pin', 'tok', 'invite', 'start', 'end', 'branch'], Punches: ['id', 'emp', 'branch'], Leaves: ['id', 'emp', 'date'] };
+
+function P() { return PropertiesService.getScriptProperties(); }
+function J(k, d) { var s = P().getProperty(k); return s ? JSON.parse(s) : d; }
+function JS(k, v) { P().setProperty(k, JSON.stringify(v)); }
+function hex(bytes) { return bytes.map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join(''); }
+function H(s) { return hex(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(s), Utilities.Charset.UTF_8)); }
+function rnd(n) { var s = ''; while (s.length < n) s += Utilities.getUuid().replace(/-/g, ''); return s.slice(0, n); }
+function err(e, extra) { var r = { ok: 0, err: e }; for (var k in (extra || {})) r[k] = extra[k]; return r; }
+
+function doGet() {
+  return ContentService.createTextOutput('ZeroAtt backend OK v' + V + (P().getProperty('adm') ? ' (configured)' : ' (waiting for setup)'));
+}
+function doPost(e) {
+  var lock = LockService.getScriptLock(), r;
+  try {
+    lock.waitLock(25000);
+    r = route(JSON.parse(e.postData.contents));
+  } catch (x) { r = err('server', { msg: String(x && x.message || x) }); }
+  try { lock.releaseLock(); } catch (y) {}
+  return ContentService.createTextOutput(JSON.stringify(r)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ---------- sheet helpers ---------- */
+function ss() { return SpreadsheetApp.getActiveSpreadsheet(); }
+function sheet(n) {
+  var s = ss().getSheetByName(n);
+  if (!s) {
+    s = ss().insertSheet(n);
+    s.appendRow(SH[n]);
+    var tc = TEXTCOLS[n] || [];
+    tc.forEach(function (c) { s.getRange(1, SH[n].indexOf(c) + 1, s.getMaxRows(), 1).setNumberFormat('@'); });
+    s.setFrozenRows(1);
+  }
+  return s;
+}
+function rows(n) {
+  var v = sheet(n).getDataRange().getValues(), h = SH[n], out = [];
+  for (var i = 1; i < v.length; i++) {
+    var o = { _r: i + 1 };
+    for (var c = 0; c < h.length; c++) o[h[c]] = v[i][c];
+    out.push(o);
+  }
+  return out;
+}
+function put(n, o, rowNo) {
+  var a = SH[n].map(function (k) { return o[k] === undefined ? '' : o[k]; });
+  var s = sheet(n);
+  if (rowNo) s.getRange(rowNo, 1, 1, a.length).setValues([a]); else s.appendRow(a);
+}
+function del(n, rowNo) { sheet(n).deleteRow(rowNo); }
+function audit(who, act, detail) { put('Audit', { ts: Date.now(), who: who, act: act, detail: String(detail || '').slice(0, 300) }); }
+function hm(v) { if (v instanceof Date) return Utilities.formatDate(v, J('cfg', {}).tz || 'UTC', 'HH:mm'); return String(v || ''); }
+function ymd(v) { if (v instanceof Date) return Utilities.formatDate(v, J('cfg', {}).tz || 'UTC', 'yyyy-MM-dd'); return String(v || ''); }
+function empOut(e, full) {
+  var o = { id: String(e.id), name: e.name, start: hm(e.start), end: hm(e.end), branch: String(e.branch || ''), active: String(e.active) !== 'false', note: e.note || '', created: Number(e.created) || 0, enrolled: !!e.tok, invited: !!e.invite };
+  return o;
+}
+
+/* ---------- security ---------- */
+function admHash(pw) { return H(P().getProperty('salt') + '|' + pw); }
+function pinHash(id, pin) { return H(P().getProperty('salt') + '|' + id + '|' + pin); }
+function failed(key, max, minutes) { // returns true if locked
+  var f = J('fails', {}), x = f[key];
+  return !!(x && x.n >= max && x.until > Date.now());
+}
+function addFail(key, max, minutes) {
+  var f = J('fails', {}), now = Date.now();
+  Object.keys(f).forEach(function (k) { if (f[k].until < now) delete f[k]; });
+  var x = f[key] && f[key].until > now ? f[key] : { n: 0 };
+  x.n++; x.until = now + minutes * 60000; f[key] = x; JS('fails', f);
+}
+function clearFail(key) { var f = J('fails', {}); delete f[key]; JS('fails', f); }
+function newSession() {
+  var t = rnd(40), s = J('ses', {}), now = Date.now();
+  Object.keys(s).forEach(function (k) { if (s[k] < now) delete s[k]; });
+  var ks = Object.keys(s); if (ks.length > 15) delete s[ks[0]];
+  s[H(t)] = now + 12 * 3600000; JS('ses', s); return t;
+}
+function isAdmin(b) { var s = J('ses', {}), e = b.s && s[H(b.s)]; return !!(e && e > Date.now()); }
+function gateOk(b) { var g = J('gts', {}); return !!(b.gt && g[H(b.gt)]); }
+function codeFor(w) {
+  var sig = Utilities.computeHmacSha256Signature('g' + w, P().getProperty('secret'));
+  var n = 0; for (var i = 0; i < 4; i++) n = n * 256 + (sig[i] & 255);
+  return ('000000' + (n % 1000000)).slice(-6);
+}
+function haversine(a, b, c, d) {
+  var R = 6371000, r = Math.PI / 180, dl = (c - a) * r, dn = (d - b) * r;
+  var x = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(a * r) * Math.cos(c * r) * Math.sin(dn / 2) * Math.sin(dn / 2);
+  return 2 * R * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+}
+
+/* ---------- config ---------- */
+function defCfg(name, tz, lang) {
+  return { name: name, tz: tz || 'UTC', lang: lang || 'ar', branches: [], needCode: true, needGps: true, grace: 10, maxAcc: 100, offDays: [5], dayStart: '04:00' };
+}
+function pubCfg(c) { return { name: c.name, tz: c.tz, lang: c.lang, needCode: c.needCode, needGps: c.needGps, grace: c.grace, offDays: c.offDays }; }
+
+/* ---------- router ---------- */
+function route(b) {
+  var a = b.a, cfg = J('cfg', null);
+  if (a === 'cfg') {
+    return cfg ? { ok: 1, v: V, setup: !P().getProperty('adm'), cfg: pubCfg(cfg) } : { ok: 1, v: V, setup: true };
+  }
+  if (a === 'setup') {
+    if (P().getProperty('adm')) return err('already');
+    var pw = String(b.pw || '');
+    if (pw.length < 6) return err('pwshort');
+    if (!String(b.name || '').trim()) return err('noname');
+    if (!P().getProperty('salt')) { P().setProperty('salt', rnd(24)); P().setProperty('secret', rnd(40)); }
+    P().setProperty('adm', admHash(pw));
+    if (!J('cfg', null)) JS('cfg', defCfg(String(b.name).trim().slice(0, 60), b.tz, b.lang));
+    Object.keys(SH).forEach(sheet);
+    audit('owner', 'setup', 'company created');
+    return { ok: 1, s: newSession() };
+  }
+  if (!cfg) return err('nosetup');
+  if (a === 'login') {
+    if (failed('adm', 5, 10)) return err('locked');
+    if (admHash(String(b.pw || '')) !== P().getProperty('adm')) { addFail('adm', 5, 10); return err('badpw'); }
+    clearFail('adm'); return { ok: 1, s: newSession() };
+  }
+  if (a === 'g_login') {
+    if (failed('adm', 5, 10)) return err('locked');
+    if (admHash(String(b.pw || '')) !== P().getProperty('adm')) { addFail('adm', 5, 10); return err('badpw'); }
+    clearFail('adm');
+    var g = J('gts', {}), gt = rnd(40); g[H(gt)] = Date.now(); var ks = Object.keys(g); if (ks.length > 10) delete g[ks[0]];
+    JS('gts', g); audit('owner', 'gate-screen', 'new gate screen activated'); return { ok: 1, gt: gt };
+  }
+  if (a === 'g_codes') {
+    if (!gateOk(b)) return err('gate', { re: 1 });
+    var now = Date.now(), w0 = Math.floor(now / WIN), codes = [];
+    for (var i = 0; i < 6; i++) codes.push(codeFor(w0 + i));
+    return { ok: 1, now: now, w0: w0, win: WIN, codes: codes };
+  }
+  if (a === 'enroll') return enroll(b);
+  if (a === 'punch') return punch(b, cfg);
+  if (a === 'me') return me(b, cfg);
+  if (!isAdmin(b)) return err('auth', { re: 1 });
+  return admin(b, cfg);
+}
+
+/* ---------- employee side ---------- */
+function findEmp(id) { var l = rows('Employees'); for (var i = 0; i < l.length; i++) if (String(l[i].id) === String(id)) return l[i]; return null; }
+function enroll(b) {
+  var e = findEmp(b.id), pin = String(b.pin || ''), key = 'inv:' + b.id;
+  if (failed(key, 8, 15)) return err('locked');
+  if (!e || String(e.active) === 'false') return err('noemp');
+  if (!e.invite || H(String(b.i || '')) !== e.invite) { addFail(key, 8, 15); return err('badinvite'); }
+  if (!/^\d{4,8}$/.test(pin)) return err('pinfmt');
+  if (!b.tok || String(b.tok).length < 20) return err('server');
+  e.pin = pinHash(e.id, pin); e.tok = H(b.tok); e.invite = '';
+  put('Employees', e, e._r); audit(e.name, 'enroll', 'device linked'); clearFail(key);
+  return { ok: 1, name: e.name };
+}
+function lastPunch(id) {
+  var l = rows('Punches').filter(function (p) { return String(p.emp) === String(id); });
+  l.sort(function (x, y) { return x.ts - y.ts; }); return l.length ? l[l.length - 1] : null;
+}
+function authEmp(b, needPin) {
+  var e = findEmp(b.id);
+  if (!e || String(e.active) === 'false') return { e: err('noemp') };
+  if (!e.tok || e.tok !== H(String(b.tok || ''))) return { e: err('unbound') };
+  if (needPin) {
+    var key = 'pin:' + e.id;
+    if (failed(key, 5, 10)) return { e: err('locked') };
+    if (e.pin !== pinHash(e.id, String(b.pin || ''))) { addFail(key, 5, 10); return { e: err('pin') }; }
+    clearFail(key);
+  }
+  return { e: null, emp: e };
+}
+function punch(b, cfg) {
+  var r = authEmp(b, true); if (r.e) return r.e; var e = r.emp, now = Date.now();
+  if (b.t !== 'in' && b.t !== 'out') return err('server');
+  var br = null;
+  if (cfg.needCode) {
+    var w = Math.floor(now / WIN), c = String(b.code || '');
+    if (c !== codeFor(w) && c !== codeFor(w - 1)) return err('code');
+  }
+  if (cfg.needGps && cfg.branches && cfg.branches.length) {
+    var p = b.pos;
+    if (!p || typeof p.lat !== 'number' || typeof p.lng !== 'number') return err('nogps');
+    var acc = Number(p.acc) || 0;
+    if (acc <= 0 || acc > cfg.maxAcc) return err('acc', { acc: Math.round(acc) });
+    var best = 1e12, list = cfg.branches.filter(function (x) { return !e.branch || String(e.branch) === String(x.id); });
+    if (!list.length) list = cfg.branches;
+    list.forEach(function (x) { var d = haversine(p.lat, p.lng, x.lat, x.lng) - acc; if (d < best) { best = d; br = x; } });
+    if (best > br.r) return err('far', { dist: Math.round(best + acc), name: br.name });
+  }
+  var lp = lastPunch(e.id);
+  if (lp && now - lp.ts < 60000) return err('fast');
+  if (b.t === 'in' && lp && lp.type === 'in' && now - lp.ts < 16 * 3600000) return err('dupin');
+  if (b.t === 'out' && (!lp || lp.type === 'out' || now - lp.ts > 20 * 3600000)) return err('noin');
+  var p2 = b.pos || {};
+  put('Punches', { id: 'p' + rnd(10), emp: e.id, type: b.t, ts: now, lat: p2.lat || '', lng: p2.lng || '', acc: p2.acc ? Math.round(p2.acc) : '', branch: br ? br.id : '', src: 'emp', by: '', note: '' });
+  return { ok: 1, ts: now, type: b.t, name: e.name };
+}
+function me(b, cfg) {
+  var r = authEmp(b, false); if (r.e) return r.e; var e = r.emp;
+  var from = Number(b.from) || 0, to = Number(b.to) || Date.now() + 86400000;
+  var l = rows('Punches').filter(function (p) { return String(p.emp) === String(e.id) && p.ts >= from && p.ts <= to; })
+    .map(function (p) { return { id: p.id, type: p.type, ts: p.ts, src: p.src, note: p.note }; });
+  var lv = rows('Leaves').filter(function (x) { return String(x.emp) === String(e.id); }).map(function (x) { return { date: ymd(x.date), kind: x.kind, note: x.note }; });
+  return { ok: 1, emp: empOut(e), cfg: pubCfg(cfg), punches: l, leaves: lv, now: Date.now() };
+}
+
+/* ---------- admin side ---------- */
+function admin(b, cfg) {
+  var a = b.a;
+  if (a === 'a_data') {
+    var from = Number(b.from) || 0, to = Number(b.to) || Date.now() + 86400000;
+    var emps = rows('Employees').map(function (e) { return empOut(e); });
+    var pn = rows('Punches').filter(function (p) { return p.ts >= from && p.ts <= to; }).map(function (p) { return { id: p.id, emp: String(p.emp), type: p.type, ts: p.ts, acc: p.acc, branch: p.branch, src: p.src, by: p.by, note: p.note }; });
+    var lv = rows('Leaves').map(function (x) { return { id: x.id, emp: String(x.emp), date: ymd(x.date), kind: x.kind, note: x.note }; });
+    return { ok: 1, cfg: cfg, emps: emps, punches: pn, leaves: lv, now: Date.now() };
+  }
+  if (a === 'a_codes') { var n = Date.now(), w0 = Math.floor(n / WIN), c = []; for (var i = 0; i < 6; i++) c.push(codeFor(w0 + i)); return { ok: 1, now: n, w0: w0, win: WIN, codes: c }; }
+  if (a === 'a_emp_save') {
+    var x = b.emp || {}, name = String(x.name || '').trim().slice(0, 60); if (!name) return err('noname');
+    var rec = x.id ? findEmp(x.id) : null;
+    if (x.id && !rec) return err('noemp');
+    var o = rec || { id: 'e' + rnd(6), pin: '', tok: '', invite: '', created: Date.now() };
+    o.name = name; o.start = String(x.start || '09:00'); o.end = String(x.end || '17:00'); o.branch = String(x.branch || ''); o.active = x.active === false ? 'false' : 'true'; o.note = String(x.note || '').slice(0, 100);
+    var inv = null;
+    if (!rec) { inv = rnd(8); o.invite = H(inv); }
+    put('Employees', o, rec ? rec._r : 0); audit('owner', rec ? 'emp-edit' : 'emp-add', name);
+    return { ok: 1, id: o.id, invite: inv };
+  }
+  if (a === 'a_emp_invite') { // new invite + unlink device
+    var e = findEmp(b.id); if (!e) return err('noemp');
+    var inv2 = rnd(8); e.invite = H(inv2); e.tok = ''; e.pin = '';
+    put('Employees', e, e._r); audit('owner', 'emp-reinvite', e.name); return { ok: 1, invite: inv2 };
+  }
+  if (a === 'a_emp_del') {
+    var e2 = findEmp(b.id); if (!e2) return err('noemp');
+    e2.active = 'false'; e2.tok = ''; e2.invite = ''; put('Employees', e2, e2._r); audit('owner', 'emp-disable', e2.name); return { ok: 1 };
+  }
+  if (a === 'a_cfg_save') {
+    var n2 = b.cfg || {}, c2 = J('cfg', {});
+    c2.name = String(n2.name || c2.name).slice(0, 60); c2.tz = String(n2.tz || c2.tz); c2.lang = n2.lang === 'en' ? 'en' : 'ar';
+    c2.needCode = !!n2.needCode; c2.needGps = !!n2.needGps;
+    c2.grace = Math.max(0, Math.min(120, Number(n2.grace) || 0)); c2.maxAcc = Math.max(20, Math.min(500, Number(n2.maxAcc) || 100));
+    c2.offDays = (n2.offDays || []).map(Number).filter(function (d) { return d >= 0 && d <= 6; });
+    c2.branches = (n2.branches || []).slice(0, 20).map(function (x) { return { id: String(x.id || 'b' + rnd(4)), name: String(x.name || '').slice(0, 40), lat: Number(x.lat), lng: Number(x.lng), r: Math.max(20, Math.min(2000, Number(x.r) || 100)) }; })
+      .filter(function (x) { return isFinite(x.lat) && isFinite(x.lng); });
+    JS('cfg', c2); audit('owner', 'settings', 'settings saved'); return { ok: 1, cfg: c2 };
+  }
+  if (a === 'a_punch_save') {
+    var p = b.p || {}, ts = Number(p.ts);
+    if (!findEmp(p.emp) || !isFinite(ts) || (p.type !== 'in' && p.type !== 'out')) return err('server');
+    var ex = null; if (p.id) rows('Punches').forEach(function (q) { if (q.id === p.id) ex = q; });
+    var o2 = ex || { id: 'p' + rnd(10), lat: '', lng: '', acc: '', branch: '' };
+    o2.emp = p.emp; o2.type = p.type; o2.ts = ts; o2.src = ex && ex.src === 'emp' ? 'edited' : 'manual'; o2.by = 'owner'; o2.note = String(p.note || '').slice(0, 100);
+    put('Punches', o2, ex ? ex._r : 0); audit('owner', ex ? 'punch-edit' : 'punch-add', p.emp + ' ' + p.type + ' ' + ts); return { ok: 1 };
+  }
+  if (a === 'a_punch_del') {
+    var f = null; rows('Punches').forEach(function (q) { if (q.id === b.id) f = q; });
+    if (!f) return err('server'); del('Punches', f._r); audit('owner', 'punch-del', f.emp + ' ' + f.type + ' ' + f.ts); return { ok: 1 };
+  }
+  if (a === 'a_leave_save') {
+    var lv = b.l || {}; if (!findEmp(lv.emp) || !/^\d{4}-\d{2}-\d{2}$/.test(lv.date || '')) return err('server');
+    var kind = ['off', 'leave', 'excused'].indexOf(lv.kind) >= 0 ? lv.kind : 'off';
+    rows('Leaves').forEach(function (q) { if (String(q.emp) === String(lv.emp) && ymd(q.date) === lv.date) del('Leaves', q._r); });
+    put('Leaves', { id: 'l' + rnd(8), emp: lv.emp, date: lv.date, kind: kind, note: String(lv.note || '').slice(0, 100) }); return { ok: 1 };
+  }
+  if (a === 'a_leave_del') {
+    var d = null; rows('Leaves').forEach(function (q) { if (String(q.emp) === String(b.emp) && ymd(q.date) === b.date) d = q; });
+    if (d) del('Leaves', d._r); return { ok: 1 };
+  }
+  if (a === 'a_pw') {
+    if (admHash(String(b.old || '')) !== P().getProperty('adm')) return err('badpw');
+    if (String(b.nw || '').length < 6) return err('pwshort');
+    P().setProperty('adm', admHash(String(b.nw))); JS('ses', {}); JS('gts', {}); audit('owner', 'password', 'changed; all sessions and gate screens signed out');
+    return { ok: 1, s: newSession() };
+  }
+  if (a === 'a_logout') { var s = J('ses', {}); delete s[H(b.s)]; JS('ses', s); return { ok: 1 }; }
+  if (a === 'a_audit') { return { ok: 1, rows: rows('Audit').slice(-200).reverse().map(function (r) { return { ts: r.ts, who: r.who, act: r.act, detail: r.detail }; }) }; }
+  return err('server');
+}
