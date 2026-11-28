@@ -1,4 +1,4 @@
-const C='zeroacc-5-3-0';
+const C='zeroacc-5-3-1';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{if(e.request.method!='GET')return;

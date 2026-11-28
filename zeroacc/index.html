@@ -175,10 +175,22 @@ const SG=n=>n<0?'\u200E-':''; // علامة السالب تبقى بجوار ا�
 const fn2=n=>{const v=r2(n);return SG(v)+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
 const toast=t=>{$('tst').textContent=t;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,2200)};
 // أيقونة التطبيق تُرسم على كانفس وتُستخدم في الترويسة والمانيفست
-function icon(n){const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.fillStyle='#fff';x.beginPath();x.roundRect(0,0,n,n,n*.22);x.fill();x.fillStyle='#0891b2';x.font='800 '+n*.62+'px system-ui,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('0',n/2,n/2+n*.03);return c.toDataURL()}
-const i1=icon(192),i2=icon(512);
+function icon(n,full){const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),u=n/100;
+const g=x.createLinearGradient(0,0,n,n);g.addColorStop(0,'#22b8d6');g.addColorStop(1,'#067089');
+x.fillStyle='#0891b2';if(full)x.fillRect(0,0,n,n);else{x.beginPath();x.roundRect(0,0,n,n,n*.22);x.fill()}
+// فاتورة بيضاء بحافة مسننة
+x.fillStyle='#fff';x.beginPath();x.moveTo(26*u,14*u);x.lineTo(74*u,14*u);x.lineTo(74*u,86*u);
+for(let i=0;i<6;i++){x.lineTo((74-i*8-4)*u,80*u);x.lineTo((74-(i+1)*8)*u,86*u)}
+x.lineTo(26*u,14*u);x.closePath();x.fill();
+x.fillStyle='#0891b2';x.font='800 '+17*u+'px system-ui,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('0',50*u,27*u);
+x.strokeStyle='#9bd7e5';x.lineWidth=4*u;x.lineCap='round';
+[[34,40,50],[34,50,50],[34,60,42]].forEach(([a,b,w])=>{x.beginPath();x.moveTo(a*u,b*u);x.lineTo((a+w*.32)*u,b*u);x.stroke()});
+x.fillStyle='#0891b2';x.beginPath();x.roundRect(33*u,66*u,34*u,9*u,3*u);x.fill();
+x.fillStyle='#fff';x.font='700 '+7*u+'px system-ui,Arial';x.fillText('= 0.00',50*u,70.8*u);
+return c.toDataURL()}
+const i1=icon(192),i2=icon(512,1),i3=icon(180,1);
 function brand(){$('ic').src=i1;
- [['manifest','data:application/manifest+json,'+encodeURIComponent(JSON.stringify({name:'ZeroAcc',short_name:'ZeroAcc',start_url:location.href,scope:base(),display:'standalone',background_color:'#0891b2',theme_color:'#0891b2',lang:'ar',dir:'rtl',icons:[{src:i1,sizes:'192x192',type:'image/png'},{src:i2,sizes:'512x512',type:'image/png'}]}))],['apple-touch-icon',i1]].forEach(([r,h])=>{const l=document.createElement('link');l.rel=r;l.href=h;l.dataset.g=1;document.head.appendChild(l)})}
+ [['manifest','data:application/manifest+json,'+encodeURIComponent(JSON.stringify({name:'ZeroAcc',short_name:'ZeroAcc',start_url:location.href,scope:base(),display:'standalone',background_color:'#0891b2',theme_color:'#0891b2',lang:'ar',dir:'rtl',icons:[{src:icon(192,1),sizes:'192x192',type:'image/png'},{src:i2,sizes:'512x512',type:'image/png'}]}))],['apple-touch-icon',i3]].forEach(([r,h])=>{const l=document.createElement('link');l.rel=r;l.href=h;l.dataset.g=1;document.head.appendChild(l)})}
 // ===== التثبيت والمشاركة =====
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e});
 function standalone(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone}
