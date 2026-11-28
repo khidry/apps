@@ -37,7 +37,7 @@ nav a:hover,nav a:active{background:#ececf1}
 .feat{margin-top:16px;border-radius:var(--r);background:linear-gradient(135deg,#cfe3ff,#e6efff 60%,#f1e8ff);overflow:hidden;display:grid;gap:0;position:relative;box-shadow:0 8px 30px #2563eb14}
 .feat .ft{padding:24px 22px 8px;text-align:center}
 .feat .eyebrow{font-size:13px;font-weight:700;color:var(--p2);display:flex;gap:6px;justify-content:center;align-items:center}
-.feat h2{font-size:30px;margin-top:10px;direction:ltr}
+.feat h2{font-size:28px;margin-top:10px}.en{direction:ltr;text-align:right;font-size:12.5px;color:var(--m);font-weight:600;letter-spacing:.2px}.feat .en{text-align:center}
 .feat .ft p{color:#3f4660;margin:4px auto 14px;max-width:440px}
 .feat .fi{width:84px;height:84px;margin:0 auto;border-radius:22px}
 .feat .fs{display:flex;justify-content:center;padding:10px 24px 0;height:250px;overflow:hidden}
@@ -54,22 +54,22 @@ nav a:hover,nav a:active{background:#ececf1}
 .chip{flex:none;border:1px solid var(--line);background:#fff;color:var(--t);font:inherit;font-size:14px;font-weight:600;padding:7px 18px;border-radius:99px;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--t);border-color:var(--t);color:#fff}
 .grid{display:grid;gap:12px;grid-template-columns:1fr}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;text-decoration:none;transition:box-shadow .2s,transform .2s}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;text-decoration:none;transition:box-shadow .2s,transform .2s}
 .tile:hover{box-shadow:0 8px 24px #1b1b2f14;transform:translateY(-2px)}
 .ic{border-radius:22%;display:grid;place-items:center;color:#fff;font-weight:800;direction:ltr;background:linear-gradient(135deg,var(--a),var(--b))}
-.tile .ic{width:64px;height:64px;font-size:30px}
-.feat .fi{font-size:42px}
-.tile h3{font-size:17px;direction:ltr;text-align:right}
-.tile .s{font-size:13.5px;color:var(--m);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tile .ic{width:52px;height:52px}.ic svg{width:56%;height:56%}.th{display:flex;align-items:center;gap:12px}.tt{flex:1;min-width:0}.tile .btn.sm{text-align:center}.thumb{height:150px;border-radius:12px;overflow:hidden;background:#eef0f6;border:1px solid var(--line)}.thumb img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}.tile.soon .btn{display:none}
+
+.tile h3{font-size:17px;line-height:1.35}
+.tile .s{font-size:14px;color:var(--t);line-height:1.5}
 .tag{display:inline-block;font-size:12px;background:var(--soft);color:var(--p2);padding:1px 10px;border-radius:99px;font-weight:700}
-.tile.soon{border-style:dashed;background:transparent;grid-template-columns:64px 1fr;color:var(--m)}
+.tile.soon{border-style:dashed;background:transparent;color:var(--m);justify-content:center}
 .tile.soon .ic{background:#e5e7ee;color:#9aa0b2}
 .empty{color:var(--m);padding:20px;text-align:center;display:none}
 /* detail */
 .det{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:18px}
 .dh{padding:20px 18px 6px;display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:center}
-.dh .ic{width:76px;height:76px;font-size:36px}
-.dh h3{font-size:26px;direction:ltr;text-align:right}
+.dh .ic{width:76px;height:76px}
+.dh h3{font-size:24px;line-height:1.35}
 .dh .btn{grid-column:1/-1;text-align:center}
 .pills{display:flex;gap:8px;overflow-x:auto;padding:14px 18px;scrollbar-width:none}
 .pills::-webkit-scrollbar{display:none}
@@ -114,7 +114,7 @@ footer small{color:#8b90a6;direction:ltr}
  .bar{flex-wrap:nowrap}.search{flex:0 1 380px;order:0;margin-inline-start:20px}
  .hero{padding-top:34px}.hero h1{font-size:38px}
  .feat{grid-template-columns:1fr 1fr;align-items:center}
- .feat .ft{text-align:start;padding:36px 40px}.feat .eyebrow{justify-content:flex-start}.feat .fi{margin:0 0 6px}.feat h2{font-size:40px;text-align:right}.feat .fs{height:360px;padding-top:28px;background:none}.feat .fs img{width:230px}
+ .feat .ft{text-align:start;padding:36px 40px}.feat .eyebrow{justify-content:flex-start}.feat .en{text-align:right}.feat .fi{margin:0 0 6px}.feat h2{font-size:40px;text-align:right}.feat .fs{height:360px;padding-top:28px;background:none}.feat .fs img{width:230px}
  .grid{grid-template-columns:repeat(2,1fr)}
  .dh{grid-template-columns:90px 1fr auto;padding:28px 28px 8px}.dh .ic{width:90px;height:90px;font-size:42px}.dh .btn{grid-column:auto}
  .pills{padding:14px 28px}.shots{padding:10px 28px 0;gap:18px;justify-content:center}.shots img{height:380px}
@@ -167,7 +167,7 @@ footer small{color:#8b90a6;direction:ltr}
 <script>
 /* لإضافة تطبيق جديد: انسخ عنصر واحد داخل APPS (id واسم وتصنيف وألوان الأيقونة) */
 const APPS=[{
- id:"zeroacc",name:"ZeroAcc",letter:"Z",tag:"محاسبة",colors:["#38bdf8","#1d4ed8"],
+ id:"zeroacc",name:"ZeroAcc",ar:"برنامج محاسبة للمحل",one:"فواتير ومخزون وضريبة وديون، كل حسابات محلك في الجوال.",ico:"ledger",tag:"محاسبة",colors:["#38bdf8","#1d4ed8"],
  short:"برنامج محاسبة كامل للمحل الصغير، في الجوال أو الكمبيوتر، بدون اشتراك وبدون سيرفر.",
  cover:"img/zeroacc-cover.png",
  shots:["img/zeroacc-mobile.png","img/zeroacc-desktop.png"],
@@ -176,7 +176,7 @@ const APPS=[{
  href:"zeroacc/",
  note:"البيانات تتخزن في متصفح جهازك فقط. خذ نسخة احتياطية من داخل التطبيق بشكل دوري."
 },{
- id:"zerosla",name:"ZeroSla",letter:"S",tag:"إسلاميات",colors:["#14b8a6","#0f766e"],
+ id:"zerosla",name:"ZeroSla",ar:"ورد الصلاة على النبي ﷺ",one:"عدّاد يومي لورد الصلاة على النبي ﷺ مع هدف وسجل.",ico:"moon",tag:"إسلاميات",colors:["#14b8a6","#0f766e"],
  short:"عدّاد يومي للصلاة على النبي ﷺ: هدف يومي وأيام متتالية وسجل وإحصائيات بالتقويم الهجري.",
  cover:"img/zerosla-mobile.png",
  shots:["img/zerosla-mobile.png","img/zerosla-history.png"],
@@ -185,7 +185,7 @@ const APPS=[{
  href:"zerosla/",
  note:"الأرقام تتخزن على جهازك فقط. خذ نسخة احتياطية من الإعدادات بشكل دوري."
 },{
- id:"zeroclc",name:"ZeroClc",letter:"C",tag:"أدوات",colors:["#34d399","#047857"],
+ id:"zeroclc",name:"ZeroClc",ar:"آلة حاسبة الضريبة",one:"احسب الضريبة بضغطة: زر للإضافة وزر للخصم.",ico:"calc",tag:"أدوات",colors:["#34d399","#047857"],
  short:"آلة حاسبة بشريط عمليات وزرين للضريبة: إضافة الضريبة وخصمها من الإجمالي.",
  cover:"img/zeroclc-mobile.png",
  shots:["img/zeroclc-mobile.png","img/zeroclc-desktop.png"],
@@ -195,21 +195,26 @@ const APPS=[{
  note:"الأرقام والإعدادات تتخزن في متصفح جهازك فقط."
 }];
 const $=id=>document.getElementById(id);
-const icon=(a,c)=>`<div class="ic ${c||''}" style="--a:${a.colors[0]};--b:${a.colors[1]}">${a.letter}</div>`;
+const P={
+ledger:'<path d="M6 3h12a1 1 0 0 1 1 1v17l-3-2-2 2-2-2-2 2-2-2-3 2V4a1 1 0 0 1 1-1z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/><path d="M17 4v4M15 6h4"/>',
+calc:'<rect x="5" y="3" width="14" height="18" rx="2.5"/><rect x="8" y="6" width="8" height="3.5" rx="1"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 17h.01M12 17h.01M15.5 17h.01"/>'};
+const svg=a=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[a.ico]}</svg>`;
+const icon=(a,c)=>`<div class="ic ${c||''}" style="--a:${a.colors[0]};--b:${a.colors[1]}">${svg(a)}</div>`;
 let cur='الكل',q='';
 /* مميّز */
 (function(){const a=APPS[0];
- $('feat').innerHTML=`<div class="ft"><div class="eyebrow">★ تطبيق مميز</div><h2>${a.name}</h2><p>${a.short}</p><a class="btn" href="${a.href}">افتح ${a.name}</a></div>
+ $('feat').innerHTML=`<div class="ft"><div class="eyebrow">★ تطبيق مميز</div><h2 class="ar">${a.ar}</h2><div class="en">${a.name}</div><p>${a.short}</p><a class="btn" href="${a.href}">افتح ${a.ar}</a></div>
  <div class="fs"><img src="${a.shots[0]}" alt="لقطة من ${a.name}"></div>`;
 })();
 function render(quiet){
- const list=APPS.filter(a=>(cur==='الكل'||a.tag===cur)&&(!q||(a.name+a.short+a.tag).toLowerCase().includes(q)));
- let h=list.map(a=>`<a class="tile rv" href="#app-${a.id}">${icon(a)}<div><h3>${a.name}</h3><span class="tag">${a.tag}</span><div class="s">${a.short}</div></div><span class="btn sm">تفاصيل</span></a>`).join('');
- if(cur==='الكل'&&!q)h+=`<div class="tile soon rv"><div class="ic">+</div><div><h3 style="direction:rtl">تطبيقات جديدة قريبا</h3><div class="s">نضيف تطبيقات في مجالات أخرى</div></div></div>`;
+ const list=APPS.filter(a=>(cur==='الكل'||a.tag===cur)&&(!q||(a.name+a.ar+a.short+a.tag).toLowerCase().includes(q)));
+ let h=list.map(a=>`<a class="tile rv" href="#app-${a.id}"><div class="th">${icon(a)}<div class="tt"><h3>${a.ar}</h3><div class="en">${a.name}</div></div><span class="tag">${a.tag}</span></div><div class="s">${a.one}</div><div class="thumb"><img src="${a.shots[0]}" alt="لقطة من ${a.ar}" loading="lazy"></div><span class="btn sm">شاهد التفاصيل</span></a>`).join('');
+ if(cur==='الكل'&&!q)h+=`<div class="tile soon rv"><div class="th"><div class="ic">+</div><div class="tt"><h3>تطبيقات جديدة قريبا</h3><div class="en" style="direction:rtl">نضيف تطبيقات في مجالات أخرى</div></div></div></div>`;
  $('grid').innerHTML=h;$('empty').style.display=list.length?'none':'block';
  for(const c of $('chips').children)c.setAttribute('aria-pressed',c.textContent===cur);
  $('details').innerHTML=list.map(a=>`<article class="det rv" id="app-${a.id}">
-  <div class="dh">${icon(a)}<div><h3>${a.name}</h3><span class="tag">${a.tag}</span></div><a class="btn" href="${a.href}">افتح ${a.name}</a></div>
+  <div class="dh">${icon(a)}<div><h3>${a.ar}</h3><div class="en">${a.name}</div><span class="tag">${a.tag}</span></div><a class="btn" href="${a.href}">افتح ${a.ar}</a></div>
   <div class="pills">${a.stats.map(s=>`<div class="pill"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div>
   <div class="shots">${a.shots.map(s=>`<img src="${s}" alt="" loading="lazy">`).join('')}</div>
   <div class="db"><p class="l">${a.short}</p><ul>${a.features.map(f=>`<li>${f}</li>`).join('')}</ul><div class="note">${a.note}</div></div></article>`).join('');
