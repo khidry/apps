@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Zero123 | تطبيقات ويب متنوعة</title>
+<meta name="description" content="Zero123: متجر صغير لتطبيقات ويب عملية بالعربي، محاسبة وأعمال، تطبيقات إسلامية وأدوات. تفتح من المتصفح وتشتغل بدون إنترنت.">
+<meta property="og:title" content="Zero123">
+<meta property="og:description" content="تطبيقات ويب متنوعة بالعربي. تفتح من المتصفح وتشتغل بدون إنترنت.">
+<meta property="og:image" content="img/zeroacc-cover.png">
+<meta name="theme-color" content="#fafafa">
+<style>
+:root{--bg:#fafafa;--card:#fff;--t:#1b1b2f;--m:#5f6577;--line:#e6e8ee;--p:#2563eb;--p2:#1d4ed8;--soft:#eef3ff;--r:22px}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:120px}
+body{font-family:-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif;background:var(--bg);color:var(--t);line-height:1.7;-webkit-text-size-adjust:100%}
+a{color:inherit}
+.wrap{max-width:1120px;margin:auto;padding:0 16px}
+/* header */
+.top{position:sticky;top:0;z-index:20;background:#fafafaee;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;font-weight:800;font-size:21px;direction:ltr}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#3b82f6,#1e40af);display:grid;place-items:center}
+.logo i{width:14px;height:14px;border-radius:4px;background:#fff;display:block;box-shadow:6px 6px 0 -2px #ffffff99}
+.brand b{color:var(--p)}
+.search{flex:1 1 100%;order:3;position:relative}
+.search input{width:100%;border:0;background:#ececf1;border-radius:99px;padding:11px 44px 11px 16px;font:inherit;font-size:16px;color:var(--t);outline:2px solid transparent}
+.search input:focus{outline-color:var(--p);background:#fff}
+.search svg{position:absolute;inset-inline-start:auto;right:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--m);pointer-events:none}
+nav{margin-inline-start:auto;display:flex;gap:2px}
+nav a{text-decoration:none;font-weight:600;font-size:15px;padding:8px 12px;border-radius:99px}
+nav a:hover,nav a:active{background:#ececf1}
+/* hero */
+.hero{padding:22px 0 8px}
+.hero h1{font-size:26px;line-height:1.4}
+.hero p{color:var(--m);margin-top:4px;max-width:620px}
+.feat{margin-top:16px;border-radius:var(--r);background:linear-gradient(135deg,#cfe3ff,#e6efff 60%,#f1e8ff);overflow:hidden;display:grid;gap:0;position:relative;box-shadow:0 8px 30px #2563eb14}
+.feat .ft{padding:24px 22px 8px;text-align:center}
+.feat .eyebrow{font-size:13px;font-weight:700;color:var(--p2);display:flex;gap:6px;justify-content:center;align-items:center}
+.feat h2{font-size:30px;margin-top:10px;direction:ltr}
+.feat .ft p{color:#3f4660;margin:4px auto 14px;max-width:440px}
+.feat .fi{width:84px;height:84px;margin:0 auto;border-radius:22px}
+.feat .fs{display:flex;justify-content:center;padding:10px 24px 0;height:250px;overflow:hidden}
+.feat .fs img{width:170px;align-self:flex-start;border-radius:22px 22px 0 0;box-shadow:0 10px 40px #1e3a8a40;border:6px solid #111827;border-bottom:0;height:auto}
+.btn{display:inline-block;background:var(--p);color:#fff;text-decoration:none;font-weight:700;padding:11px 26px;border-radius:99px;font-size:16px;border:0;font-family:inherit;cursor:pointer}
+.btn:hover,.btn:active{background:var(--p2)}
+.btn.sm{padding:7px 18px;font-size:14px;background:var(--soft);color:var(--p2)}
+.btn.sm:hover{background:#dbe6ff}
+/* sections */
+.sec{margin-top:30px}
+.sec>h2{font-size:21px;margin-bottom:12px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:#fff;color:var(--t);font:inherit;font-size:14px;font-weight:600;padding:7px 18px;border-radius:99px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--t);border-color:var(--t);color:#fff}
+.grid{display:grid;gap:12px;grid-template-columns:1fr}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;text-decoration:none;transition:box-shadow .2s,transform .2s}
+.tile:hover{box-shadow:0 8px 24px #1b1b2f14;transform:translateY(-2px)}
+.ic{border-radius:22%;display:grid;place-items:center;color:#fff;font-weight:800;direction:ltr;background:linear-gradient(135deg,var(--a),var(--b))}
+.tile .ic{width:64px;height:64px;font-size:30px}
+.feat .fi{font-size:42px}
+.tile h3{font-size:17px;direction:ltr;text-align:right}
+.tile .s{font-size:13.5px;color:var(--m);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tag{display:inline-block;font-size:12px;background:var(--soft);color:var(--p2);padding:1px 10px;border-radius:99px;font-weight:700}
+.tile.soon{border-style:dashed;background:transparent;grid-template-columns:64px 1fr;color:var(--m)}
+.tile.soon .ic{background:#e5e7ee;color:#9aa0b2}
+.empty{color:var(--m);padding:20px;text-align:center;display:none}
+/* detail */
+.det{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:18px}
+.dh{padding:20px 18px 6px;display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:center}
+.dh .ic{width:76px;height:76px;font-size:36px}
+.dh h3{font-size:26px;direction:ltr;text-align:right}
+.dh .btn{grid-column:1/-1;text-align:center}
+.pills{display:flex;gap:8px;overflow-x:auto;padding:14px 18px;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex:none;text-align:center;background:#f3f4f8;border-radius:14px;padding:8px 14px;min-width:104px}
+.pill b{display:block;font-size:14.5px}
+.pill span{font-size:12px;color:var(--m)}
+.shots{display:flex;gap:12px;overflow-x:auto;padding:6px 18px 14px;scroll-snap-type:x mandatory;background:linear-gradient(135deg,#ffe3b8,#ffd0a0);align-items:center}
+.shots img{height:300px;width:auto;border-radius:14px;flex:none;scroll-snap-align:center;box-shadow:0 8px 26px #7c2d1240;margin-top:14px}
+.db{padding:18px}
+.db p.l{color:var(--m)}
+ul{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px}
+li{padding-inline-start:28px;position:relative}
+li:before{content:"✓";position:absolute;inset-inline-start:0;top:3px;width:20px;height:20px;border-radius:50%;background:var(--soft);color:var(--p);font-size:12px;font-weight:800;display:grid;place-items:center;line-height:1}
+.note{font-size:13px;color:var(--m);background:#f6f7fa;border-radius:12px;padding:10px 14px;margin-top:10px}
+.about{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 18px}
+.about p{color:var(--m);margin-top:6px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+footer{margin-top:36px;background:#14142a;color:#c4c8d8;padding:28px 0 calc(120px + env(safe-area-inset-bottom));font-size:14px}
+footer .wrap{display:grid;gap:14px;text-align:center}
+footer .fn{display:flex;justify-content:center;gap:20px;flex-wrap:wrap}
+footer a{color:#fff;font-weight:600;text-decoration:none}
+footer small{color:#8b90a6;direction:ltr}
+/* حركات */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease;transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+.tile:active{transform:scale(.98);box-shadow:0 2px 8px #1b1b2f10}
+.btn{transition:background .2s,transform .12s}
+.btn:active{transform:scale(.96)}
+.chip{transition:background .2s,color .2s,border-color .2s,transform .12s}
+.chip:active{transform:scale(.94)}
+.shots img{transition:transform .25s ease}
+.shots img:hover{transform:translateY(-4px)}
+.feat .fs img{transition:transform .4s ease}
+.feat .fs img:hover{transform:translateY(-6px)}
+@media (prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*:before,*:after{transition:none!important;animation:none!important}
+ .rv{opacity:1;transform:none}
+}
+@media(min-width:700px){
+ .wrap{padding:0 28px}
+ .bar{flex-wrap:nowrap}.search{flex:0 1 380px;order:0;margin-inline-start:20px}
+ .hero{padding-top:34px}.hero h1{font-size:38px}
+ .feat{grid-template-columns:1fr 1fr;align-items:center}
+ .feat .ft{text-align:start;padding:36px 40px}.feat .eyebrow{justify-content:flex-start}.feat .fi{margin:0 0 6px}.feat h2{font-size:40px;text-align:right}.feat .fs{height:360px;padding-top:28px;background:none}.feat .fs img{width:230px}
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .dh{grid-template-columns:90px 1fr auto;padding:28px 28px 8px}.dh .ic{width:90px;height:90px;font-size:42px}.dh .btn{grid-column:auto}
+ .pills{padding:14px 28px}.shots{padding:10px 28px 0;gap:18px;justify-content:center}.shots img{height:380px}
+ .db{padding:24px 28px 28px}ul{grid-template-columns:1fr 1fr;gap:10px 24px}
+ .about{padding:26px 28px}
+ footer{padding-bottom:36px}
+}
+@media(min-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}.feat .fs{height:400px}.feat .fs img{width:250px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+<a class="brand" href="./"><span class="logo"><i></i></span><span>Zero<b>123</b></span></a>
+<label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="ابحث عن تطبيق" aria-label="بحث"></label>
+<nav aria-label="التنقل"><a href="#apps">التطبيقات</a><a href="#about">عن الموقع</a></nav>
+</div></header>
+
+<div class="wrap">
+<section class="hero">
+<h1>تطبيقات متنوعة، تفتح من المتصفح</h1>
+<p>مجموعة تطبيقات ويب عملية بالعربي: محاسبة وأعمال، تطبيقات إسلامية، وأدوات يومية. تتثبّت على الشاشة الرئيسية وتشتغل بدون إنترنت.</p>
+<div class="feat rv" id="feat"></div>
+</section>
+
+<section class="sec" id="apps">
+<h2>كل التطبيقات</h2>
+<div class="chips" id="chips" aria-label="التصنيفات"></div>
+<div class="grid" id="grid"></div>
+<p class="empty" id="empty">لا توجد نتائج مطابقة.</p>
+</section>
+
+<section class="sec" id="details"></section>
+
+<section class="sec" id="about">
+<div class="about rv">
+<h2>عن Zero123</h2>
+<p>موقع يجمع تطبيقات ويب بسيطة وسريعة، تتثبّت على الشاشة الرئيسية وتشتغل كأنها تطبيق عادي. نضيف تطبيقات جديدة باستمرار في مجالات مختلفة.</p>
+<div class="tags"><span class="tag">محاسبة وأعمال</span><span class="tag">تطبيقات إسلامية</span><span class="tag">أدوات</span><span class="tag">وغيرها</span></div>
+</div>
+</section>
+</div>
+
+<footer><div class="wrap">
+<div class="fn"><a href="#apps">التطبيقات</a><a href="#about">عن الموقع</a></div>
+<div class="fn"><a href="privacy.html">سياسة الخصوصية</a><a href="terms.html">شروط الاستخدام</a><a href="contact.html">تواصل معنا</a></div>
+<div>Zero123 · <a href="https://khidry.com">khidry.com</a></div>
+<small>&copy; 2026 Zero123. All rights reserved.</small>
+</div></footer>
+
+<script>
+/* لإضافة تطبيق جديد: انسخ عنصر واحد داخل APPS (id واسم وتصنيف وألوان الأيقونة) */
+const APPS=[{
+ id:"zeroacc",name:"ZeroAcc",letter:"Z",tag:"محاسبة",colors:["#38bdf8","#1d4ed8"],
+ short:"برنامج محاسبة كامل للمحل الصغير، في الجوال أو الكمبيوتر، بدون اشتراك وبدون سيرفر.",
+ cover:"img/zeroacc-cover.png",
+ shots:["img/zeroacc-mobile.png","img/zeroacc-desktop.png"],
+ stats:[["بدون اشتراك","التكلفة"],["يعمل بدون إنترنت","الاتصال"],["على جهازك","البيانات"],["جوال وكمبيوتر","الأجهزة"]],
+ features:["فواتير بيع وشراء وسندات قبض وصرف","مخزون وتكلفة البضاعة بالمتوسط","ضريبة القيمة المضافة (السعودية 15% ومصر 14%) بأسعار شاملة أو غير شاملة","أعمار الديون والأصول الثابتة وإقفال الفترات","مسح الباركود بالكاميرا ومشاركة الفاتورة PDF","يشتغل بدون إنترنت، وبياناتك تبقى على جهازك"],
+ href:"zeroacc/",
+ note:"البيانات تتخزن في متصفح جهازك فقط. خذ نسخة احتياطية من داخل التطبيق بشكل دوري."
+},{
+ id:"zerosla",name:"ZeroSla",letter:"S",tag:"إسلاميات",colors:["#14b8a6","#0f766e"],
+ short:"عدّاد يومي للصلاة على النبي ﷺ: هدف يومي وأيام متتالية وسجل وإحصائيات بالتقويم الهجري.",
+ cover:"img/zerosla-mobile.png",
+ shots:["img/zerosla-mobile.png","img/zerosla-history.png"],
+ stats:[["مجاني","التكلفة"],["بدون إنترنت","الاتصال"],["على جهازك","البيانات"],["تقويم هجري","المتابعة"]],
+ features:["عدّ بالضغط على الدائرة أو بمؤقت يعمل في الخلفية","هدف يومي وسرعة عد تضبطهم من الإعدادات","تقويم هجري لأيام الشهر، وتعديل أي يوم سابق من الإعدادات","سجل وإحصائيات: آخر 7 أيام ومجاميع الأشهر الهجرية وأفضل يوم","اهتزاز مع كل ضغطة ووضع ليلي","نسخة احتياطية كاملة، واستعادة بالدمج أو الاستبدال"],
+ href:"zerosla/",
+ note:"الأرقام تتخزن على جهازك فقط. خذ نسخة احتياطية من الإعدادات بشكل دوري."
+}];
+const $=id=>document.getElementById(id);
+const icon=(a,c)=>`<div class="ic ${c||''}" style="--a:${a.colors[0]};--b:${a.colors[1]}">${a.letter}</div>`;
+let cur='الكل',q='';
+/* مميّز */
+(function(){const a=APPS[0];
+ $('feat').innerHTML=`<div class="ft"><div class="eyebrow">★ تطبيق مميز</div><h2>${a.name}</h2><p>${a.short}</p><a class="btn" href="${a.href}">افتح ${a.name}</a></div>
+ <div class="fs"><img src="${a.shots[0]}" alt="لقطة من ${a.name}"></div>`;
+})();
+function render(quiet){
+ const list=APPS.filter(a=>(cur==='الكل'||a.tag===cur)&&(!q||(a.name+a.short+a.tag).toLowerCase().includes(q)));
+ let h=list.map(a=>`<a class="tile rv" href="#app-${a.id}">${icon(a)}<div><h3>${a.name}</h3><span class="tag">${a.tag}</span><div class="s">${a.short}</div></div><span class="btn sm">تفاصيل</span></a>`).join('');
+ if(cur==='الكل'&&!q)h+=`<div class="tile soon rv"><div class="ic">+</div><div><h3 style="direction:rtl">تطبيقات جديدة قريبا</h3><div class="s">نضيف تطبيقات في مجالات أخرى</div></div></div>`;
+ $('grid').innerHTML=h;$('empty').style.display=list.length?'none':'block';
+ for(const c of $('chips').children)c.setAttribute('aria-pressed',c.textContent===cur);
+ $('details').innerHTML=list.map(a=>`<article class="det rv" id="app-${a.id}">
+  <div class="dh">${icon(a)}<div><h3>${a.name}</h3><span class="tag">${a.tag}</span></div><a class="btn" href="${a.href}">افتح ${a.name}</a></div>
+  <div class="pills">${a.stats.map(s=>`<div class="pill"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div>
+  <div class="shots">${a.shots.map(s=>`<img src="${s}" alt="" loading="lazy">`).join('')}</div>
+  <div class="db"><p class="l">${a.short}</p><ul>${a.features.map(f=>`<li>${f}</li>`).join('')}</ul><div class="note">${a.note}</div></div></article>`).join('');
+ observeRv();
+ if(quiet){document.querySelectorAll('.rv').forEach(e=>{e.style.transition='none';e.classList.add('in')});void document.body.offsetHeight;document.querySelectorAll('.rv').forEach(e=>{e.style.transition=''})}
+}
+/* ظهور تدريجي عند التمرير */
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let _io=null;
+function observeRv(root){
+ const els=(root||document).querySelectorAll('.rv:not(.in)');
+ if(reduced||!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('in'));return}
+ if(!_io)_io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');_io.unobserve(x.target)}}),{threshold:.08,rootMargin:'0px 0px -20px'});
+ els.forEach((e,i)=>{e.style.setProperty('--d',Math.min(i%6*60,300)+'ms');_io.observe(e)});
+}
+for(const c of ['الكل',...new Set(APPS.map(a=>a.tag))]){const b=document.createElement('button');b.className='chip';b.textContent=c;b.onclick=()=>{cur=c;render()};$('chips').appendChild(b)}
+$('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render(1)});
+render();
+observeRv();
+</script>
+</body>
+</html>

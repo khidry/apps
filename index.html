@@ -92,6 +92,23 @@ footer .wrap{display:grid;gap:14px;text-align:center}
 footer .fn{display:flex;justify-content:center;gap:20px;flex-wrap:wrap}
 footer a{color:#fff;font-weight:600;text-decoration:none}
 footer small{color:#8b90a6;direction:ltr}
+/* حركات */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease;transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+.tile:active{transform:scale(.98);box-shadow:0 2px 8px #1b1b2f10}
+.btn{transition:background .2s,transform .12s}
+.btn:active{transform:scale(.96)}
+.chip{transition:background .2s,color .2s,border-color .2s,transform .12s}
+.chip:active{transform:scale(.94)}
+.shots img{transition:transform .25s ease}
+.shots img:hover{transform:translateY(-4px)}
+.feat .fs img{transition:transform .4s ease}
+.feat .fs img:hover{transform:translateY(-6px)}
+@media (prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*:before,*:after{transition:none!important;animation:none!important}
+ .rv{opacity:1;transform:none}
+}
 @media(min-width:700px){
  .wrap{padding:0 28px}
  .bar{flex-wrap:nowrap}.search{flex:0 1 380px;order:0;margin-inline-start:20px}
@@ -119,7 +136,7 @@ footer small{color:#8b90a6;direction:ltr}
 <section class="hero">
 <h1>تطبيقات متنوعة، تفتح من المتصفح</h1>
 <p>مجموعة تطبيقات ويب عملية بالعربي: محاسبة وأعمال، تطبيقات إسلامية، وأدوات يومية. تتثبّت على الشاشة الرئيسية وتشتغل بدون إنترنت.</p>
-<div class="feat" id="feat"></div>
+<div class="feat rv" id="feat"></div>
 </section>
 
 <section class="sec" id="apps">
@@ -132,7 +149,7 @@ footer small{color:#8b90a6;direction:ltr}
 <section class="sec" id="details"></section>
 
 <section class="sec" id="about">
-<div class="about">
+<div class="about rv">
 <h2>عن Zero123</h2>
 <p>موقع يجمع تطبيقات ويب بسيطة وسريعة، تتثبّت على الشاشة الرئيسية وتشتغل كأنها تطبيق عادي. نضيف تطبيقات جديدة باستمرار في مجالات مختلفة.</p>
 <div class="tags"><span class="tag">محاسبة وأعمال</span><span class="tag">تطبيقات إسلامية</span><span class="tag">أدوات</span><span class="tag">وغيرها</span></div>
@@ -158,6 +175,15 @@ const APPS=[{
  features:["فواتير بيع وشراء وسندات قبض وصرف","مخزون وتكلفة البضاعة بالمتوسط","ضريبة القيمة المضافة (السعودية 15% ومصر 14%) بأسعار شاملة أو غير شاملة","أعمار الديون والأصول الثابتة وإقفال الفترات","مسح الباركود بالكاميرا ومشاركة الفاتورة PDF","يشتغل بدون إنترنت، وبياناتك تبقى على جهازك"],
  href:"zeroacc/",
  note:"البيانات تتخزن في متصفح جهازك فقط. خذ نسخة احتياطية من داخل التطبيق بشكل دوري."
+},{
+ id:"zerosla",name:"ZeroSla",letter:"S",tag:"إسلاميات",colors:["#14b8a6","#0f766e"],
+ short:"عدّاد يومي للصلاة على النبي ﷺ: هدف يومي وأيام متتالية وسجل وإحصائيات بالتقويم الهجري.",
+ cover:"img/zerosla-mobile.png",
+ shots:["img/zerosla-mobile.png","img/zerosla-history.png"],
+ stats:[["مجاني","التكلفة"],["بدون إنترنت","الاتصال"],["على جهازك","البيانات"],["تقويم هجري","المتابعة"]],
+ features:["عدّ بالضغط على الدائرة أو بمؤقت يعمل في الخلفية","هدف يومي وسرعة عد تضبطهم من الإعدادات","تقويم هجري لأيام الشهر، وتعديل أي يوم سابق من الإعدادات","سجل وإحصائيات: آخر 7 أيام ومجاميع الأشهر الهجرية وأفضل يوم","اهتزاز مع كل ضغطة ووضع ليلي","نسخة احتياطية كاملة، واستعادة بالدمج أو الاستبدال"],
+ href:"zerosla/",
+ note:"الأرقام تتخزن على جهازك فقط. خذ نسخة احتياطية من الإعدادات بشكل دوري."
 }];
 const $=id=>document.getElementById(id);
 const icon=(a,c)=>`<div class="ic ${c||''}" style="--a:${a.colors[0]};--b:${a.colors[1]}">${a.letter}</div>`;
@@ -167,21 +193,33 @@ let cur='الكل',q='';
  $('feat').innerHTML=`<div class="ft"><div class="eyebrow">★ تطبيق مميز</div><h2>${a.name}</h2><p>${a.short}</p><a class="btn" href="${a.href}">افتح ${a.name}</a></div>
  <div class="fs"><img src="${a.shots[0]}" alt="لقطة من ${a.name}"></div>`;
 })();
-function render(){
+function render(quiet){
  const list=APPS.filter(a=>(cur==='الكل'||a.tag===cur)&&(!q||(a.name+a.short+a.tag).toLowerCase().includes(q)));
- let h=list.map(a=>`<a class="tile" href="#app-${a.id}">${icon(a)}<div><h3>${a.name}</h3><span class="tag">${a.tag}</span><div class="s">${a.short}</div></div><span class="btn sm">تفاصيل</span></a>`).join('');
- if(cur==='الكل'&&!q)h+=`<div class="tile soon"><div class="ic">+</div><div><h3 style="direction:rtl">تطبيقات جديدة قريبا</h3><div class="s">نضيف تطبيقات في مجالات أخرى</div></div></div>`;
+ let h=list.map(a=>`<a class="tile rv" href="#app-${a.id}">${icon(a)}<div><h3>${a.name}</h3><span class="tag">${a.tag}</span><div class="s">${a.short}</div></div><span class="btn sm">تفاصيل</span></a>`).join('');
+ if(cur==='الكل'&&!q)h+=`<div class="tile soon rv"><div class="ic">+</div><div><h3 style="direction:rtl">تطبيقات جديدة قريبا</h3><div class="s">نضيف تطبيقات في مجالات أخرى</div></div></div>`;
  $('grid').innerHTML=h;$('empty').style.display=list.length?'none':'block';
  for(const c of $('chips').children)c.setAttribute('aria-pressed',c.textContent===cur);
- $('details').innerHTML=list.map(a=>`<article class="det" id="app-${a.id}">
+ $('details').innerHTML=list.map(a=>`<article class="det rv" id="app-${a.id}">
   <div class="dh">${icon(a)}<div><h3>${a.name}</h3><span class="tag">${a.tag}</span></div><a class="btn" href="${a.href}">افتح ${a.name}</a></div>
   <div class="pills">${a.stats.map(s=>`<div class="pill"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div>
   <div class="shots">${a.shots.map(s=>`<img src="${s}" alt="" loading="lazy">`).join('')}</div>
   <div class="db"><p class="l">${a.short}</p><ul>${a.features.map(f=>`<li>${f}</li>`).join('')}</ul><div class="note">${a.note}</div></div></article>`).join('');
+ observeRv();
+ if(quiet){document.querySelectorAll('.rv').forEach(e=>{e.style.transition='none';e.classList.add('in')});void document.body.offsetHeight;document.querySelectorAll('.rv').forEach(e=>{e.style.transition=''})}
+}
+/* ظهور تدريجي عند التمرير */
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let _io=null;
+function observeRv(root){
+ const els=(root||document).querySelectorAll('.rv:not(.in)');
+ if(reduced||!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('in'));return}
+ if(!_io)_io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');_io.unobserve(x.target)}}),{threshold:.08,rootMargin:'0px 0px -20px'});
+ els.forEach((e,i)=>{e.style.setProperty('--d',Math.min(i%6*60,300)+'ms');_io.observe(e)});
 }
 for(const c of ['الكل',...new Set(APPS.map(a=>a.tag))]){const b=document.createElement('button');b.className='chip';b.textContent=c;b.onclick=()=>{cur=c;render()};$('chips').appendChild(b)}
-$('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
+$('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render(1)});
 render();
+observeRv();
 </script>
 </body>
 </html>
