@@ -233,7 +233,7 @@ body.imm.ctl .imh{display:none}
 /* ZeroHfz - تطبيق حفظ ومراجعة القرآن. ملف واحد، يعمل دون اتصال بعد أول تحميل.
    نص القرآن: رسم عثماني من مشروع Tanzil (tanzil.net) عبر alquran.cloud، وتم التحقق منه بمقارنته بمصدر ثانٍ.
    الخط: Amiri Quran (رخصة OFL). */
-const VERSION='1.3.1', APP='ZeroHfz', HOME_URL='https://apps.khidry.com/zerohfz/';
+const VERSION='1.3.3', APP='ZeroHfz', HOME_URL='https://apps.khidry.com/zerohfz/';
 const TEXT_SHA='58ab3a39d8d7f8aa3daade1ee3993421814e06e5534ba443448aae5f12c5cf0f';
 const D=JSON.parse(document.getElementById('qdata').textContent);
 const N=D.x.length;
@@ -521,23 +521,54 @@ async function aiLoad(onp){const m=S.aiModel;if(AIP&&AIPM===m)return AIP;const T
 async function aiDownload(){if(AIBUSY)return;AIBUSY=true;const R=SES;setSt('جارٍ تنزيل النموذج… ٠٪');
   try{await aiLoad(pc=>setSt('جارٍ تنزيل النموذج… '+ar(pc)+'٪'));S.aiReady=S.aiModel;save();AIBUSY=false;if(SES===R)refreshSess();}
   catch(e){AIBUSY=false;setSt('تعذر تنزيل النموذج. تأكد من الاتصال بالإنترنت ثم أعد المحاولة، أو استخدم «تعرف المتصفح».',true);}}
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function micConstraints(alt){/* الأول: معالجة المتصفح الافتراضية على iOS (تعطيلها يخفض مستوى الصوت هناك)، وإيقافها على غيره. البديل: العكس. */
+  const raw=IOS?!!alt:!alt;return {audio:raw?{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:true}:{channelCount:1,autoGainControl:true}};}
+function lvlSet(p){const e=$('#lvl');if(!e)return;const db=p>0?20*Math.log10(p):-90;const pc=Math.max(0,Math.min(100,Math.round((db+60)/60*100)));const i=e.firstElementChild;if(i){i.style.width=pc+'%';i.style.background=db<-45?'var(--bad)':db<-30?'var(--warn,#c28a1d)':'var(--ok,#2e7d32)';}}
 async function aiStart(){const R=SES;if(S.aiReady!==S.aiModel){setSt('نزّل النموذج أولًا بالزر أعلاه.',true);return;}if(AIBUSY)return;
   R.res=null;R.heard='';R.states=null;
-  try{const st=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
-    const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC();if(ac.resume)await ac.resume();const src=ac.createMediaStreamSource(st);const pr=ac.createScriptProcessor(4096,1,1);const bufs=[];
-    const rr=ac.sampleRate/16000;let acc=0,cnt=0,ix=0,nb=rr,tot=0;pr.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0),o=new Float32Array(Math.ceil(d.length/rr)+1);let m=0;for(let q=0;q<d.length;q++){acc+=d[q];cnt++;ix++;if(ix>=nb){o[m++]=acc/cnt;acc=0;cnt=0;nb+=rr;}}if(m){bufs.push(o.subarray(0,m));tot+=m;if(tot/16000>480)stopMic();}};
-    src.connect(pr);pr.connect(ac.destination);REC={st,ac,src,pr,bufs,rate:16000,R};
+  let ac=null,st=null;
+  try{const AC=window.AudioContext||window.webkitAudioContext;ac=new AC();/* يُنشأ داخل لمسة المستخدم (شرط iOS) قبل طلب الميكروفون */
+    try{if(ac.resume)await ac.resume();}catch(e){}
+    st=await navigator.mediaDevices.getUserMedia(micConstraints(S.micAlt));
+    try{if(ac.state!=='running'&&ac.resume)await ac.resume();}catch(e){}
+    const src=ac.createMediaStreamSource(st);const pr=ac.createScriptProcessor(4096,1,1);const bufs=[];
+    const tr=st.getAudioTracks()[0];let tset={};try{tset=tr.getSettings()||{};}catch(e){}
+    const rr=ac.sampleRate/16000;let acc=0,cnt=0,ix=0,nb=rr,tot=0,nblk=0,pk=0,lastUi=0;
+    pr.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0),o=new Float32Array(Math.ceil(d.length/rr)+1);let m=0,bp=0;for(let q=0;q<d.length;q++){const v=d[q];const av=v<0?-v:v;if(av>bp)bp=av;acc+=v;cnt++;ix++;if(ix>=nb){o[m++]=acc/cnt;acc=0;cnt=0;nb+=rr;}}
+      nblk++;if(bp>pk)pk=bp;if(REC)REC.blocks=nblk,REC.peak=pk;const t=performance.now();if(t-lastUi>80){lastUi=t;lvlSet(bp);}
+      if(m){bufs.push(o.subarray(0,m));tot+=m;if(tot/16000>480)stopMic();}};
+    src.connect(pr);pr.connect(ac.destination);REC={st,ac,src,pr,bufs,rate:16000,R,blocks:0,peak:0,tset,srate:ac.sampleRate,tr,t0:Date.now()};
     R.listening=true;const mb=$('#micBtn');if(mb){mb.classList.add('live');mb.textContent='■';}setSt('أسمعك… اقرأ من حفظك، واضغط ■ عند الانتهاء (الحد الأقصى ٨ دقائق).');const rb=$('#resbox');if(rb)rb.innerHTML='';
-  }catch(e){setSt('لم يُسمح بالميكروفون أو لا يتوفر هنا. فعّل الإذن، أو استخدم «التسميع الذاتي».',true);}}
+    const stE=$('#st');if(stE&&!$('#lvl')){const l=document.createElement('div');l.id='lvl';l.setAttribute('aria-hidden','true');l.style.cssText='height:8px;border-radius:4px;background:rgba(0,0,0,.1);margin:6px auto 0;max-width:260px;overflow:hidden;direction:ltr';l.innerHTML='<i style="display:block;height:100%;width:0;border-radius:4px;transition:width .08s"></i>';stE.insertAdjacentElement('afterend',l);}
+    setTimeout(()=>{if(REC&&REC.R===R&&REC.peak<0.0005&&R.listening)setSt('لا يصل صوت من الميكروفون بعد. تكلّم أو قرّب الجهاز من فمك.',true);},3500);
+  }catch(e){try{st&&st.getTracks().forEach(t=>t.stop());}catch(x){}try{ac&&ac.close();}catch(x){}
+    setSt('لم يُسمح بالميكروفون أو لا يتوفر هنا ('+((e&&e.name)||'?')+'). فعّل الإذن، أو استخدم «التسميع الذاتي».',true);}}
 function resample16(bufs,rate){let n=0;bufs.forEach(b=>n+=b.length);const x=new Float32Array(n);let o=0;bufs.forEach(b=>{x.set(b,o);o+=b.length;});const r=rate/16000;const m=Math.floor(n/r);const y=new Float32Array(m);
   for(let i=0;i<m;i++){const a=Math.floor(i*r),b=Math.max(a+1,Math.floor((i+1)*r));let t=0;for(let k=a;k<b&&k<n;k++)t+=x[k];y[i]=t/(b-a);}return y;}
 function splitAudio(y){const MAX=15*16000,W=1600,segs=[];let pos=0;while(pos<y.length){let end=Math.min(y.length,pos+MAX);if(end<y.length){let best=end,be=1e9;const lo=Math.max(pos+5*16000,end-6*16000);for(let c=lo;c<end-W;c+=800){let e=0;for(let k=c;k<c+W;k+=4)e+=y[k]*y[k];if(e<=be){be=e;best=c+(W>>1);}}end=best;}segs.push(y.subarray(pos,end));pos=end;}return segs;}
+function audioStats(y){const F=1600;const nf=Math.floor(y.length/F);const fr=[];let pk=0,e=0;
+  for(let i=0;i<y.length;i++){const v=y[i],av=v<0?-v:v;if(av>pk)pk=av;e+=v*v;}
+  for(let f=0;f<nf;f++){let q=0;for(let k=f*F;k<(f+1)*F;k++)q+=y[k]*y[k];fr.push(Math.sqrt(q/F));}
+  const so=fr.slice().sort((a,b)=>a-b);const pc=p=>so.length?so[Math.min(so.length-1,Math.floor(p*so.length))]:0;
+  const act=pc(.9),floor=pc(.1);return {pk,rms:Math.sqrt(e/Math.max(1,y.length)),act,floor,sec:y.length/16000};}
+const dbf=v=>v>0?(20*Math.log10(v)).toFixed(0):'-∞';
+function normGain(y,st){/* يرفع التسجيل الخافت إلى مستوى مناسب للنموذج. الحد الأقصى ×٤٠ */
+  const stp=Math.max(1,Math.floor(y.length/200000));const a=[];for(let i=0;i<y.length;i+=stp)a.push(Math.abs(y[i]));a.sort((p,q)=>p-q);const p995=a[Math.floor(a.length*.995)]||st.pk;
+  let g=0.5/Math.max(p995,1e-6);g=Math.max(1,Math.min(40,g));if(g>1.05){const z=new Float32Array(y.length);for(let i=0;i<y.length;i++){let v=y[i]*g;z[i]=v>1?1:v<-1?-1:v;}return {y:z,g};}return {y,g:1};}
 async function aiStop(){const C=REC;if(!C)return;REC=null;const R=C.R;R.listening=false;
-  try{C.pr.disconnect();C.src.disconnect();C.st.getTracks().forEach(t=>t.stop());C.ac.close();}catch(e){}
-  const mb=$('#micBtn');if(mb){mb.classList.remove('live');mb.textContent='🎙';}
-  const y=resample16(C.bufs,C.rate);let e=0;for(let i=0;i<y.length;i++)e+=y[i]*y[i];const rms=Math.sqrt(e/Math.max(1,y.length));
-  if(y.length<16000){setSt('التسجيل قصير جدًا.',true);return;}
-  if(rms<0.004){setSt('الصوت ضعيف جدًا. اقترب من الميكروفون وأعد المحاولة.',true);return;}
+  try{C.pr.disconnect();C.src.disconnect();C.st.getTracks().forEach(t=>t.stop());}catch(e){}
+  const acState=C.ac.state;try{C.ac.close();}catch(e){}
+  const mb=$('#micBtn');if(mb){mb.classList.remove('live');mb.textContent='🎙';}const lv=$('#lvl');if(lv)lv.remove();
+  let y=resample16(C.bufs,C.rate);const st=audioStats(y);
+  const dx=`تشخيص: ذروة ${dbf(st.pk)} dB · متوسط ${dbf(st.rms)} dB · الكلام ${dbf(st.act)} dB · الضجيج ${dbf(st.floor)} dB · ${st.sec.toFixed(1)} ث · ${C.srate} Hz · ${acState} · ${C.blocks} كتلة${C.tset&&C.tset.echoCancellation!==undefined?' · EC='+C.tset.echoCancellation+' NS='+C.tset.noiseSuppression+' AGC='+C.tset.autoGainControl:''}${IOS?' · iOS':''}${window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone?' · شاشة رئيسية':' · متصفح'}`;
+  window.__lastAudio={st,srate:C.srate,state:acState,blocks:C.blocks,tset:C.tset};
+  if(!C.blocks){S.micAlt=!S.micAlt;save();setSt('لم يصل أي صوت من الميكروفون (المعالج الصوتي لم يعمل). أغلق التطبيق وافتحه ثم أعد المحاولة، وسأجرّب إعدادًا آخر للميكروفون. '+dx,true);return;}
+  if(st.sec<1){setSt('التسجيل قصير جدًا. '+dx,true);return;}
+  /* نرفض الصمت الحقيقي فقط: ذروة أقل من -66 dB (≈0.0005) */
+  if(st.pk<0.0005){S.micAlt=!S.micAlt;save();setSt('الميكروفون يعطي صمتًا. تأكد من إذن الميكروفون وأن الغطاء لا يسده، ثم أعد المحاولة (سأجرّب إعدادًا آخر). '+dx,true);return;}
+  if(st.pk<0.003&&st.act<0.0004){setSt('الصوت ضعيف جدًا حتى بعد التضخيم. اقترب من الميكروفون وأعد المحاولة. '+dx,true);return;}
+  const ng=normGain(y,st);y=ng.y;window.__lastAudio.gain=ng.g;
   AIBUSY=true;try{const pipe=await aiLoad();const segs=splitAudio(y);let txt=[];
     for(let i=0;i<segs.length;i++){setSt(`جارٍ تحليل التلاوة… ${ar(i+1)} من ${ar(segs.length)}`);await new Promise(r=>setTimeout(r,30));
       const o=await pipe(segs[i],Object.assign({language:'arabic',task:'transcribe',chunk_length_s:30},AIM[S.aiModel].gen));txt.push((o.text||'').trim());}
