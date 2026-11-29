@@ -204,6 +204,8 @@ body.imm .imh{display:block;position:fixed;top:calc(env(safe-area-inset-top) + 3
 body.imm.ctl .imh{display:none}
 @keyframes imhf{0%,65%{opacity:.6}100%{opacity:.14}}
 .imh::before{content:"";position:absolute;left:-18px;right:-18px;top:-6px;bottom:-18px}
+
+.updbar{position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:8px;right:8px;max-width:604px;margin:0 auto;z-index:90;background:var(--pri);color:var(--pri-ink);border-radius:14px;padding:11px 14px;text-align:center;font-weight:800;font-size:14.5px;box-shadow:0 6px 22px rgba(0,0,0,.28)}
 </style>
 </head>
 <body>
@@ -231,7 +233,7 @@ body.imm.ctl .imh{display:none}
 /* ZeroHfz - تطبيق حفظ ومراجعة القرآن. ملف واحد، يعمل دون اتصال بعد أول تحميل.
    نص القرآن: رسم عثماني من مشروع Tanzil (tanzil.net) عبر alquran.cloud، وتم التحقق منه بمقارنته بمصدر ثانٍ.
    الخط: Amiri Quran (رخصة OFL). */
-const VERSION='1.3.0', APP='ZeroHfz', HOME_URL='https://apps.khidry.com/zerohfz/';
+const VERSION='1.3.1', APP='ZeroHfz', HOME_URL='https://apps.khidry.com/zerohfz/';
 const TEXT_SHA='58ab3a39d8d7f8aa3daade1ee3993421814e06e5534ba443448aae5f12c5cf0f';
 const D=JSON.parse(document.getElementById('qdata').textContent);
 const N=D.x.length;
@@ -647,7 +649,8 @@ function vSettings(){
   <div class="card"><h2>التطبيق</h2><div class="list">
    ${isStandalone()?'':`<button class="it btn ghost full" style="justify-content:flex-start" data-act="install"><span class="t">تثبيت التطبيق<small>أضفه إلى الشاشة الرئيسية ليعمل كتطبيق</small></span>‹</button>`}
    <button class="it btn ghost full" style="justify-content:flex-start" data-act="shareApp"><span class="t">مشاركة التطبيق<small>أرسله لمن يحب الحفظ</small></span>‹</button>
-   <button class="it btn ghost full" style="justify-content:flex-start" data-act="checkUpd"><span class="t">تحديث التطبيق<small>الإصدار ${ar(VERSION)}</small></span>‹</button></div></div>
+   <button class="it btn ghost full" style="justify-content:flex-start" data-act="checkUpd"><span class="t">البحث عن تحديث<small>الإصدار الحالي ${ar(VERSION)}${S.lastCheck?' · آخر فحص '+new Date(S.lastCheck).toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'}):''}</small></span>‹</button>
+   <button class="it btn ghost full" style="justify-content:flex-start" data-act="applyUpdate"><span class="t">مسح الذاكرة المؤقتة وإعادة التحميل<small>يحلّ مشكلة بقاء نسخة قديمة. بياناتك تبقى</small></span>‹</button></div></div>
   <div class="card"><h2>معلومات</h2><div class="list">
    ${[['help','كيف يعمل التطبيق؟'],['about','عن التطبيق'],['terms','شروط الاستخدام'],['privacy','سياسة الخصوصية'],['contact','تواصل معنا']].map(x=>`<button class="it btn ghost full" style="justify-content:flex-start" data-act="page" data-p="${x[0]}"><span class="t">${x[1]}</span>‹</button>`).join('')}</div></div>
   <div class="sub" style="text-align:center">ZeroHfz · الإصدار ${ar(VERSION)}</div>`;}
@@ -685,9 +688,16 @@ async function shareApp(){const url=/^https?:$/.test(location.protocol)?location
 async function shareProgress(){const t=`تقدمي في الحفظ (ZeroHfz): ${memCount()} آية محفوظة، ${fullPages()} صفحة كاملة، ${streak()} يوم متتالٍ.`;
   try{if(navigator.share){await navigator.share({text:t});return;}}catch(e){if(e&&e.name==='AbortError')return;}try{await navigator.clipboard.writeText(t);toast('تم نسخ الملخص');}catch(e){sheet(`<h3>ملخص التقدم</h3><textarea class="inp" readonly style="direction:rtl;text-align:right">${esc(t)}</textarea>`);}}
 const vnum=v=>v.split('.').map(Number).reduce((a,x)=>a*1000+x,0);
+let UPD_BUSY=false,LAST_UPD=0;
+function showUpdBar(){let b=document.getElementById('updbar');if(!S.newVer){if(b)b.remove();return;}if(!b){b=document.createElement('div');b.id='updbar';b.className='updbar';b.setAttribute('data-act','applyUpdate');document.body.appendChild(b);}b.textContent='🔔 يوجد إصدار جديد '+ar(S.newVer)+'. المس هنا للتحديث';}
 async function checkUpd(manual){if(!/^https?:$/.test(location.protocol)){if(manual)sheet(`<h3>تحديث التطبيق</h3><div class="pg">أنت تشغّل التطبيق من ملف على جهازك، فلا يوجد رابط للتحقق منه. لتحديثه استبدل الملف بالنسخة الجديدة؛ بياناتك تبقى كما هي لأنها محفوظة في المتصفح. خذ نسخة احتياطية قبل ذلك للاحتياط.</div><button class="btn full" data-act="closeSheet">حسنًا</button>`);return;}
-  try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VERSION='([\d.]+)'/);S.lastCheck=Date.now();if(m&&vnum(m[1])>vnum(VERSION)){S.newVer=m[1];save();if(VIEW==='home')render();if(manual)sheet(`<h3>يوجد إصدار جديد ${ar(m[1])}</h3><div class="pg">بياناتك لن تتأثر.</div><button class="btn pri full" data-act="applyUpdate">تحديث الآن</button>`);}else{S.newVer=null;save();if(manual)toast('أنت على آخر إصدار');}}catch(e){if(manual)toast('تعذر التحقق. تأكد من الاتصال بالإنترنت.');}}
-async function applyUpdate(){try{if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}}catch(e){}S.newVer=null;save();location.reload();}
+  if(UPD_BUSY)return;UPD_BUSY=true;LAST_UPD=Date.now();
+  try{try{if(navigator.serviceWorker){const rg=await navigator.serviceWorker.getRegistration();if(rg)rg.update().catch(()=>{});}}catch(e){}
+    const r=await fetch(location.pathname+'?v='+VERSION+'&_='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const t=await r.text();const m=t.match(/const VERSION='([\d.]+)'/);S.lastCheck=Date.now();
+    if(m&&vnum(m[1])>vnum(VERSION)){S.newVer=m[1];save();showUpdBar();if(VIEW==='home')render();if(manual)sheet(`<h3>يوجد إصدار جديد ${ar(m[1])}</h3><div class="pg">الإصدار الحالي ${ar(VERSION)}. بياناتك لن تتأثر.</div><button class="btn pri full" data-act="applyUpdate">تحديث الآن</button>`);}
+    else{S.newVer=null;save();showUpdBar();if(manual)sheet(`<h3>أنت على آخر إصدار</h3><div class="pg">الإصدار الحالي ${ar(VERSION)}. إن كنت تظن أن التطبيق لم يتحدّث فاضغط الزر التالي: يمسح الذاكرة المؤقتة ويعيد التحميل من الإنترنت (بياناتك ومحفوظاتك لا تُمسح).</div><button class="btn full" data-act="applyUpdate">مسح الذاكرة المؤقتة وإعادة التحميل</button><button class="btn ghost full" style="margin-top:8px" data-act="closeSheet">إغلاق</button>`);}
+  }catch(e){if(manual)toast('تعذر التحقق. تأكد من الاتصال بالإنترنت.');}UPD_BUSY=false;}
+async function applyUpdate(){const nv=S.newVer||VERSION;try{if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));}if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}}catch(e){}S.newVer=null;save();location.replace(location.pathname+'?v='+nv+'&r='+Date.now());}
 async function verifyText(){const out=$('#vres');out.textContent='جارٍ التحقق…';const nOk=D.n.length===114&&N===6236&&D.c.every((c,k)=>c===D.ref[k]);let msg=`عدد السور: ${ar(D.n.length)}، عدد الآيات: ${ar(N)}، وعدد آيات كل سورة ${nOk?'مطابق للمرجع المضمَّن ✓':'غير مطابق ✗'}.`;
   try{if(crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(D.x.join('\n')));const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');msg+=h===TEXT_SHA?' بصمة النص مطابقة لما تم اعتماده عند البناء ✓':' بصمة النص مختلفة ✗ (قد تكون الملفات تالفة)';}else msg+=' (بصمة النص غير متاحة في هذا المتصفح)';}catch(e){msg+=' (تعذر حساب البصمة هنا)';}
   out.textContent=msg;}
@@ -780,11 +790,15 @@ function boot(){
   /* manifest يُبنى وقت التشغيل ليحمل رابط الصفحة الحقيقي والأيقونات المضمّنة */
   try{const ic=document.querySelector('link[rel=icon]').href,ic5=document.querySelector('link[rel=apple-touch-icon]').href;const mf={name:'ZeroHfz | زيرو حفظ',short_name:'ZeroHfz',lang:'ar',dir:'rtl',display:'standalone',background_color:'#0b4a4f',theme_color:'#0b4a4f',start_url:location.href.split('#')[0].split('?')[0],icons:[{src:ic,sizes:'192x192',type:'image/png'},{src:ic5,sizes:'512x512',type:'image/png',purpose:'any'}]};
     if(/^https?:$/.test(location.protocol)){const l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}));document.head.appendChild(l);}}catch(e){}
-  if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+  if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(rg=>{rg.update().catch(()=>{});}).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(Date.now()-LAST_UPD>3000)checkUpd(false);});}
   if(!okCounts)document.body.insertAdjacentHTML('afterbegin','<div class="warnbox" style="margin:10px">⚠️ تحذير: عدد آيات النص لا يطابق المرجع. لا تعتمد على هذه النسخة.</div>');
   render();
   if(!S.onboarded)onboard(0);
-  if(/^https?:$/.test(location.protocol)&&Date.now()-(S.lastCheck||0)>864e5)setTimeout(()=>checkUpd(false),3000);
+  if(S.newVer&&vnum(S.newVer)<=vnum(VERSION)){S.newVer=null;save();}showUpdBar();
+  if(/^https?:$/.test(location.protocol)){setTimeout(()=>checkUpd(false),800);
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-LAST_UPD>15000)checkUpd(false);});
+    window.addEventListener('pageshow',e=>{if(e.persisted&&Date.now()-LAST_UPD>15000)checkUpd(false);});
+    setInterval(()=>{if(document.visibilityState==='visible')checkUpd(false);},30*60*1000);}
 }
 boot();
 </script>
