@@ -233,7 +233,7 @@ body.imm.ctl .imh{display:none}
 /* ZeroHfz - تطبيق حفظ ومراجعة القرآن. ملف واحد، يعمل دون اتصال بعد أول تحميل.
    نص القرآن: رسم عثماني من مشروع Tanzil (tanzil.net) عبر alquran.cloud، وتم التحقق منه بمقارنته بمصدر ثانٍ.
    الخط: Amiri Quran (رخصة OFL). */
-const VERSION='1.3.3', APP='ZeroHfz', HOME_URL='https://apps.khidry.com/zerohfz/';
+const VERSION='1.3.4', APP='ZeroHfz', HOME_URL='https://apps.khidry.com/zerohfz/';
 const TEXT_SHA='58ab3a39d8d7f8aa3daade1ee3993421814e06e5534ba443448aae5f12c5cf0f';
 const D=JSON.parse(document.getElementById('qdata').textContent);
 const N=D.x.length;
@@ -494,7 +494,12 @@ function sessBody(){const R=SES;const isRev=R.kind==='review';const W=R.words||(
   else h+=selfHtml();
   if(isRev)h+=ratingHtml();
   return h;}
-function resHtml(){const R=SES;if(!R.res)return '';const r=R.res;return `<div class="card" style="margin-top:12px"><div class="row"><div class="ring" style="--p:${r.pct};width:84px;height:84px"><div style="width:64px;height:64px;font-size:17px">${ar(r.pct)}٪</div></div><div class="grow"><b>${ar(r.ok)} صحيحة من ${ar(r.total)} كلمة</b><div class="sub">${ar(r.wrong)} خاطئة · ${ar(r.miss)} ناقصة · ${ar(r.pend)} لم تُقرأ</div></div></div>${r.bad.length?`<div style="margin-top:8px" class="sub">آيات فيها أخطاء: ${r.bad.map(i=>ar(aNo(i))).join('، ')}</div>`:''}<div class="row" style="margin-top:10px"><button class="btn grow" data-act="tryAgain">إعادة التسميع</button>${SES.kind==='review'?'':'<button class="btn grow" data-act="endSes">تم</button>'}</div></div>`;}
+function infoHtml(){const R=SES,i=R&&R.info;if(!i)return '';const lowAcc=R.res&&R.res.pct<70;
+  return `<div class="sub" style="margin-top:8px">المحرك: نموذج قرآني على الجهاز · ${i.model==='base'?'دقيق':'سريع'} (≈${ar(i.mb)} م.ب) · تسجيل ${ar(i.sec.toFixed(0))} ث${i.clip>1?' · <b style="color:var(--bad)">الصوت مقصوص: ابعد الهاتف قليلًا (٢٠–٣٠ سم) وتكلّم بصوتك المعتاد</b>':''}</div>
+  ${lowAcc&&i.model!=='base'?`<button class="btn full" style="margin-top:8px" data-act="useBase">جرّب النموذج الدقيق (≈١٤١ م.ب، أبطأ وأدق)</button>`:''}
+  <button class="btn full ghost" style="margin-top:8px" data-act="saveRec">💾 حفظ/إرسال التسجيل للفحص</button>
+  <details style="margin-top:6px"><summary class="sub">تفاصيل فنية</summary><div class="sub" style="direction:ltr;text-align:left;word-break:break-all">${esc(i.dx||'')}</div></details>`;}
+function resHtml(){const R=SES;if(!R.res)return '';const r=R.res;return infoHtml()+`<div class="card" style="margin-top:12px"><div class="row"><div class="ring" style="--p:${r.pct};width:84px;height:84px"><div style="width:64px;height:64px;font-size:17px">${ar(r.pct)}٪</div></div><div class="grow"><b>${ar(r.ok)} صحيحة من ${ar(r.total)} كلمة</b><div class="sub">${ar(r.wrong)} خاطئة · ${ar(r.miss)} ناقصة · ${ar(r.pend)} لم تُقرأ</div></div></div>${r.bad.length?`<div style="margin-top:8px" class="sub">آيات فيها أخطاء: ${r.bad.map(i=>ar(aNo(i))).join('، ')}</div>`:''}<div class="row" style="margin-top:10px"><button class="btn grow" data-act="tryAgain">إعادة التسميع</button>${SES.kind==='review'?'':'<button class="btn grow" data-act="endSes">تم</button>'}</div></div>`;}
 function updateLive(final){const R=SES;if(!R||R.kind!=='tasmee'&&R.kind!=='review')return;const W=R.words;const E=W.map(w=>w.n);const H=(R.heard||'').split(/\s+/).map(norm).filter(Boolean);const A=align(E,H);R.states=A.st;R.extra=A.extra;
   if(final){const st=A.st;const ok=st.filter(x=>x.s==='ok').length,wr=st.filter(x=>x.s==='wrong').length,mi=st.filter(x=>x.s==='miss').length,pe=st.filter(x=>x.s==='pend').length;const bad=[...new Set(W.map((w,k)=>st[k].s==='wrong'||st[k].s==='miss'?w.i:-1).filter(x=>x>=0))];R.res={ok,wrong:wr,miss:mi,pend:pe,total:W.length,pct:W.length?Math.round(ok/W.length*100):0,bad};recMist(R);}
   const rw=$('#rw');if(rw){rw.innerHTML=rwIn(R,W);if(R.pageMode)mpFitSoon(rw);}
@@ -546,7 +551,15 @@ async function aiStart(){const R=SES;if(S.aiReady!==S.aiModel){setSt('نزّل �
     setSt('لم يُسمح بالميكروفون أو لا يتوفر هنا ('+((e&&e.name)||'?')+'). فعّل الإذن، أو استخدم «التسميع الذاتي».',true);}}
 function resample16(bufs,rate){let n=0;bufs.forEach(b=>n+=b.length);const x=new Float32Array(n);let o=0;bufs.forEach(b=>{x.set(b,o);o+=b.length;});const r=rate/16000;const m=Math.floor(n/r);const y=new Float32Array(m);
   for(let i=0;i<m;i++){const a=Math.floor(i*r),b=Math.max(a+1,Math.floor((i+1)*r));let t=0;for(let k=a;k<b&&k<n;k++)t+=x[k];y[i]=t/(b-a);}return y;}
-function splitAudio(y){const MAX=15*16000,W=1600,segs=[];let pos=0;while(pos<y.length){let end=Math.min(y.length,pos+MAX);if(end<y.length){let best=end,be=1e9;const lo=Math.max(pos+5*16000,end-6*16000);for(let c=lo;c<end-W;c+=800){let e=0;for(let k=c;k<c+W;k+=4)e+=y[k]*y[k];if(e<=be){be=e;best=c+(W>>1);}}end=best;}segs.push(y.subarray(pos,end));pos=end;}return segs;}
+let SPLITMODE='old';
+function splitPause(y){const SR=16000,F=800,MAXS=12*SR;const nf=Math.floor(y.length/F);const e=[];for(let f=0;f<nf;f++){let q=0;for(let k=f*F;k<(f+1)*F;k++)q+=y[k]*y[k];e.push(Math.sqrt(q/F));}
+  const so=e.slice().sort((a,b)=>a-b);const hi=so[Math.floor(so.length*.9)]||0,lo=so[Math.floor(so.length*.1)]||0;const thr=Math.max(lo*2.5,hi*0.08,1e-4);
+  const cuts=[];let run=0;for(let f=0;f<nf;f++){if(e[f]<thr)run++;else{if(run>=4)cuts.push((f-Math.floor(run/2))*F);run=0;}}
+  const segs=[];let st=0,last=0;for(const c of cuts){if(c-st>MAXS&&last>st){segs.push([st,last]);st=last;}last=c;}
+  while(y.length-st>MAXS){let end=Math.min(y.length,st+MAXS);if(last>st)end=last;segs.push([st,end]);st=end;last=st;}
+  segs.push([st,y.length]);const pad=Math.floor(0.25*SR);
+  return segs.filter(g=>g[1]-g[0]>SR*0.3).map(([a,b])=>{const z=new Float32Array(b-a+2*pad);z.set(y.subarray(a,b),pad);return z;});}
+function splitAudio(y){if(SPLITMODE==='pause')return splitPause(y);const MAX=15*16000,W=1600,segs=[];let pos=0;while(pos<y.length){let end=Math.min(y.length,pos+MAX);if(end<y.length){let best=end,be=1e9;const lo=Math.max(pos+5*16000,end-6*16000);for(let c=lo;c<end-W;c+=800){let e=0;for(let k=c;k<c+W;k+=4)e+=y[k]*y[k];if(e<=be){be=e;best=c+(W>>1);}}end=best;}segs.push(y.subarray(pos,end));pos=end;}return segs;}
 function audioStats(y){const F=1600;const nf=Math.floor(y.length/F);const fr=[];let pk=0,e=0;
   for(let i=0;i<y.length;i++){const v=y[i],av=v<0?-v:v;if(av>pk)pk=av;e+=v*v;}
   for(let f=0;f<nf;f++){let q=0;for(let k=f*F;k<(f+1)*F;k++)q+=y[k]*y[k];fr.push(Math.sqrt(q/F));}
@@ -556,6 +569,16 @@ const dbf=v=>v>0?(20*Math.log10(v)).toFixed(0):'-∞';
 function normGain(y,st){/* يرفع التسجيل الخافت إلى مستوى مناسب للنموذج. الحد الأقصى ×٤٠ */
   const stp=Math.max(1,Math.floor(y.length/200000));const a=[];for(let i=0;i<y.length;i+=stp)a.push(Math.abs(y[i]));a.sort((p,q)=>p-q);const p995=a[Math.floor(a.length*.995)]||st.pk;
   let g=0.5/Math.max(p995,1e-6);g=Math.max(1,Math.min(40,g));if(g>1.05){const z=new Float32Array(y.length);for(let i=0;i<y.length;i++){let v=y[i]*g;z[i]=v>1?1:v<-1?-1:v;}return {y:z,g};}return {y,g:1};}
+/* يحذف التكرار الآلي الذي يولّده النموذج أحيانًا (نفس الكلمة أكثر من ٣ مرات متتالية) */
+function dedupLoop(t){const w=t.split(/\s+/).filter(Boolean),o=[];let run=0;for(let i=0;i<w.length;i++){if(i&&norm(w[i])===norm(w[i-1]))run++;else run=1;if(run<=2)o.push(w[i]);}
+  for(let L=2;L<=6;L++){let i=0;const r=[];while(i<o.length){let rep=1;while(i+(rep+1)*L<=o.length&&o.slice(i,i+L).map(norm).join(' ')===o.slice(i+rep*L,i+(rep+1)*L).map(norm).join(' '))rep++;if(rep>2){r.push(...o.slice(i,i+2*L));i+=rep*L;}else{r.push(o[i]);i++;}}o.length=0;o.push(...r);}
+  return o.join(' ');}
+function wavBlob(y){const n=y.length,b=new ArrayBuffer(44+n*2),v=new DataView(b);const W=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};W(0,'RIFF');v.setUint32(4,36+n*2,true);W(8,'WAVE');W(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);W(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){let x=y[i];x=x>1?1:x<-1?-1:x;v.setInt16(44+i*2,x<0?x*32768:x*32767,true);}return new Blob([b],{type:'audio/wav'});}
+let LASTREC=null;
+async function saveRec(){if(!LASTREC)return;const f=new File([wavBlob(LASTREC)],'zerohfz-recording.wav',{type:'audio/wav'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'تسجيل ZeroHfz'});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);}
 async function aiStop(){const C=REC;if(!C)return;REC=null;const R=C.R;R.listening=false;
   try{C.pr.disconnect();C.src.disconnect();C.st.getTracks().forEach(t=>t.stop());}catch(e){}
   const acState=C.ac.state;try{C.ac.close();}catch(e){}
@@ -568,10 +591,14 @@ async function aiStop(){const C=REC;if(!C)return;REC=null;const R=C.R;R.listenin
   /* نرفض الصمت الحقيقي فقط: ذروة أقل من -66 dB (≈0.0005) */
   if(st.pk<0.0005){S.micAlt=!S.micAlt;save();setSt('الميكروفون يعطي صمتًا. تأكد من إذن الميكروفون وأن الغطاء لا يسده، ثم أعد المحاولة (سأجرّب إعدادًا آخر). '+dx,true);return;}
   if(st.pk<0.003&&st.act<0.0004){setSt('الصوت ضعيف جدًا حتى بعد التضخيم. اقترب من الميكروفون وأعد المحاولة. '+dx,true);return;}
+  LASTREC=y;let clipN=0;for(let i=0;i<y.length;i++){if(y[i]>=0.985||y[i]<=-0.985)clipN++;}const clipPct=clipN/Math.max(1,y.length)*100;
   const ng=normGain(y,st);y=ng.y;window.__lastAudio.gain=ng.g;
+  R.info={model:S.aiModel,mb:(AIM[S.aiModel]||{}).mb,sec:st.sec,gain:ng.g,clip:clipPct,pk:st.pk,srate:C.srate,dx};
   AIBUSY=true;try{const pipe=await aiLoad();const segs=splitAudio(y);let txt=[];
-    for(let i=0;i<segs.length;i++){setSt(`جارٍ تحليل التلاوة… ${ar(i+1)} من ${ar(segs.length)}`);await new Promise(r=>setTimeout(r,30));
-      const o=await pipe(segs[i],Object.assign({language:'arabic',task:'transcribe',chunk_length_s:30},AIM[S.aiModel].gen));txt.push((o.text||'').trim());}
+    let failed=0;for(let i=0;i<segs.length;i++){setSt(`جارٍ تحليل التلاوة… ${ar(i+1)} من ${ar(segs.length)}`);await new Promise(r=>setTimeout(r,30));
+      const sec=segs[i].length/16000,mnt=Math.min(220,Math.ceil(sec*10)+16);
+      try{const o=await pipe(segs[i],Object.assign({language:'arabic',task:'transcribe',chunk_length_s:30,max_new_tokens:mnt},AIM[S.aiModel].gen));txt.push(dedupLoop((o.text||'').trim()));}
+      catch(er){failed++;try{const o=await pipe(segs[i],Object.assign({language:'arabic',task:'transcribe',chunk_length_s:30,max_new_tokens:Math.ceil(mnt/2)},AIM[S.aiModel].gen));txt.push(dedupLoop((o.text||'').trim()));}catch(e2){txt.push('');}}}
     AIBUSY=false;if(SES!==R)return;R.heard=txt.join(' ').trim();updateLive(true);setSt(R.heard?'انتهى التسميع. راجع الألوان أدناه.':'لم أتعرف على كلام. أعد المحاولة بصوت أوضح.',!R.heard);
   }catch(err){AIBUSY=false;setSt('تعذر التحليل على هذا الجهاز (قد تكون الذاكرة غير كافية). جرّب النموذج «السريع» أو «تعرف المتصفح».',true);}}
 function micToggle(){const R=SES;if(R.listening){stopMic();return;}if(engine()==='ai'){aiStart();return;}startMic();}
@@ -749,6 +776,7 @@ const ACT={
  closeSheet:()=>closeSheet(),
  planSetup:()=>planSheet(),pickSeg:d=>pickSeg(d.g,d.v),planSave:()=>planSave(),planPreset:d=>planPreset(d.k),confirmPortion:()=>{confirmPortion();render();},
  startKind:d=>startKind(d.kind,+d.a,+d.b),startCustom:d=>startCustom(d.kind),
+ saveRec:()=>{saveRec();},useBase:()=>{S.aiModel='base';save();const R=SES;if(R){R.res=null;R.heard='';R.states=null;R.info=null;}refreshSess();},
  startTasmee:d=>{closeSheet();startKind('tasmee',+d.a,+d.b);},startRepeat:d=>{closeSheet();startKind('repeat',+d.a,+d.b);},startListen:d=>{closeSheet();startKind('listen',+d.a,+d.b);},
  endSes:()=>{stopAll();SES=null;go('home');},
  setMview:d=>{S.mview=d.v;save();render();},pageTasmee:()=>startPageTasmee(VP.page),
