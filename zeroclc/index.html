@@ -143,6 +143,7 @@ window.__ic=ic})();
   <div class="f1"><label for="s_light">وضع فاتح</label><input id="s_light" type="checkbox"></div>
   <div class="f1"><label for="s_vib">اهتزاز خفيف عند الضغط</label><input id="s_vib" type="checkbox"></div>
   <div class="note">التقريب يتطبق على الضريبة والمجموع بعد ضغط زر الضريبة. العمليات العادية بتفضل بدقتها الكاملة وتتعرض بعدد الكسور المحدد.<br>الإصدار 1.0.0 · الحفظ على الجهاز فقط · يشتغل بدون إنترنت.</div>
+  <div class="act"><button id="zubtn">🔄 البحث عن تحديث</button></div>
   <div class="act"><button id="s_close" class="pri">تم</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
@@ -415,5 +416,37 @@ window.__ic=ic})();
 })();
 /*UI-END*/
 </script>
+<!-- ZU-UPDATE v1 BEGIN (معيار التحديث: لا تحذف) -->
+<script>
+(function(){
+var PFX='zeroclc-';
+function txt(d){var o=[],l=d.querySelectorAll('script:not([src])');for(var i=0;i<l.length;i++)o.push(l[i].textContent);return o.join('\u0001')}
+function hash(s){var h=5381,i=s.length;while(i)h=(h*33)^s.charCodeAt(--i);return(h>>>0).toString(36)+'.'+s.length}
+var RUN=hash(txt(document)),busy=0,last=0,http=/^https?:$/.test(location.protocol);
+function note(m){var t=document.getElementById('zutoast');if(!t){t=document.createElement('div');t.id='zutoast';t.setAttribute('style','position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 84px);max-width:480px;margin:0 auto;z-index:2147483000;background:#142225;color:#fff;border-radius:14px;padding:11px 14px;text-align:center;font:600 14px/1.5 system-ui,-apple-system,sans-serif;direction:rtl;box-shadow:0 6px 22px rgba(0,0,0,.3)');document.body.appendChild(t);}t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(function(){t.style.display='none'},3500)}
+function bar(on){var b=document.getElementById('zubar');if(!on){if(b)b.remove();return}if(b)return;b=document.createElement('div');b.id='zubar';b.setAttribute('role','button');b.setAttribute('style','position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:8px;right:8px;max-width:604px;margin:0 auto;z-index:2147483000;background:#0f6b4f;color:#fff;border-radius:14px;padding:11px 14px;text-align:center;font:800 14.5px/1.5 system-ui,-apple-system,sans-serif;direction:rtl;box-shadow:0 6px 22px rgba(0,0,0,.3);cursor:pointer');b.textContent='🔔 يوجد إصدار جديد. المس هنا للتحديث';b.onclick=apply;document.body.appendChild(b)}
+function scope(){return new URL('./',location.href).href}
+function apply(){var p=[];if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.filter(function(r){return r.scope===scope()}).map(function(r){return r.unregister()}))}));
+ if(window.caches)p.push(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf(PFX)===0}).map(function(k){return caches.delete(k)}))}));
+ Promise.all(p).catch(function(){}).then(function(){var u=new URL(location.href);u.searchParams.set('zu',Date.now());location.replace(u.href)})}
+function check(manual){if(!http){if(manual)note('التحقق يعمل من رابط الموقع فقط');return Promise.resolve(0)}
+ if(busy)return Promise.resolve(0);busy=1;last=Date.now();
+ try{navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(function(r){r&&r.update().catch(function(){})})}catch(e){}
+ return fetch(location.pathname+'?zu='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
+  var h=hash(txt(new DOMParser().parseFromString(t,'text/html')));busy=0;
+  if(h!==RUN){bar(1);if(manual)note('يوجد إصدار جديد. المس الشريط الأخضر للتحديث');return 1}
+  bar(0);if(manual&&confirm('أنت على آخر إصدار. هل تريد مسح الذاكرة المؤقتة وإعادة التحميل من الإنترنت؟ (بياناتك لا تُمسح)'))apply();return 0
+ }).catch(function(){busy=0;if(manual)note('تعذر التحقق. تأكد من الاتصال بالإنترنت.');return 0})}
+window.ZU={check:check,apply:apply};
+if(http){
+ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update().catch(function(){})}).catch(function(){});navigator.serviceWorker.addEventListener('controllerchange',function(){if(Date.now()-last>3000)check(0)})}
+ setTimeout(function(){check(0)},800);
+ document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&Date.now()-last>15000)check(0)});
+ window.addEventListener('pageshow',function(e){if(e.persisted&&Date.now()-last>15000)check(0)});
+ setInterval(function(){if(document.visibilityState==='visible')check(0)},30*60*1000)}
+var zb=document.getElementById('zubtn');if(zb)zb.onclick=function(){check(1)};
+})();
+</script>
+<!-- ZU-UPDATE END -->
 </body>
 </html>
