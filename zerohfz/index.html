@@ -171,10 +171,11 @@ input[type=range]{width:100%}
 .mp.bgk{--mpbg:#111111;--mpink:#ededed;--mg:#a795d6;--mgh:#9a9a9a;box-shadow:0 2px 10px rgba(0,0,0,.4)}
 .mp .mph{display:flex;justify-content:space-between;font-family:var(--uf,inherit);font-size:12.5px;font-weight:700;color:var(--mgh);padding:2px 2px 6px}
 .mp .mpf{text-align:end;font-family:var(--uf,inherit);font-size:13px;font-weight:700;color:var(--mgh);padding-top:4px}
-.mp .ml.q{justify-content:center;gap:0}
+.mp .ml.q{justify-content:center;gap:0;-webkit-text-stroke:.35px currentColor;text-shadow:0 0 .3px currentColor}
 .mp .ml.q .qw{display:inline-block;white-space:nowrap;direction:rtl}
 .mp .ml.q .ay{padding:0}
-.mp .ml.q .qe{color:var(--mg);font-family:var(--uf);font-size:.56em;font-weight:700;display:inline-flex;align-items:center;justify-content:center;width:2.7em;height:2.7em;padding-top:.5em;box-sizing:border-box;margin:0 .15em;vertical-align:-.45em;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cg fill=%22none%22 stroke=%22%233f8a4f%22 stroke-width=%223.4%22 stroke-linecap=%22round%22%3E%3Ccircle cx=%2250%22 cy=%2256%22 r=%2237%22/%3E%3Ccircle cx=%2250%22 cy=%2256%22 r=%2230%22 stroke-width=%222%22/%3E%3Ccircle cx=%2241%22 cy=%2212%22 r=%225.5%22/%3E%3Ccircle cx=%2259%22 cy=%2212%22 r=%225.5%22/%3E%3Cpath d=%22M36 19Q50 25 64 19%22 /%3E%3Cpath d=%22M15 38Q11 48 13 56M85 38Q89 48 87 56%22 stroke-width=%222.4%22/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;line-height:1}
+.mp .ml.q .g{display:inline-block;width:.16em}
+.mp .ml.q .qe{color:var(--mg);font-family:var(--uf);font-size:.5em;font-weight:700;display:inline-flex;align-items:center;justify-content:center;width:1.8em;height:1.8em;box-sizing:border-box;margin:0 .14em;vertical-align:-.34em;border:.13em solid var(--mg);border-radius:50%;line-height:1;padding-top:.24em}
 .mp .ay.pos{box-shadow:none}
 .mp .ml.q .qe.sim{opacity:1}
 .swb{width:40px;height:40px;border-radius:50%;border:2.5px solid var(--line);flex:none}
@@ -184,8 +185,12 @@ input[type=range]{width:100%}
 .mp.fill .mpl{display:flex;flex-direction:column;justify-content:center}
 .mp .ml{display:flex;justify-content:space-between;align-items:center;white-space:nowrap;font-size:var(--mfs);line-height:2.1;height:var(--mlh,auto);gap:.18em;direction:rtl}
 /* 1.4: كل الأسطر ممدودة كالمصحف، لا توسيط للأسطر القصيرة */
-.mp .ml.hd{justify-content:center;margin:2px 4px;border:1.5px solid var(--acc);border-radius:8px;background:var(--acc-soft);font-size:calc(var(--mfs)*.9);height:calc(var(--mlh,2.4em)*.86);line-height:1}
-.mp .ml.bs{justify-content:center}
+.mp .ml.hd{justify-content:center;margin:3px 0;border:0;border-radius:6px;height:calc(var(--mlh,2.4em)*1.02);line-height:1;position:relative;overflow:hidden;background:linear-gradient(180deg,#4b9460,#2f7240);box-shadow:inset 0 0 0 1.6px #1e4d2b,inset 0 0 0 3.2px #cfe8c8,inset 0 0 0 4.6px #1e4d2b}
+.mp .ml.hd::before,.mp .ml.hd::after{content:"";position:absolute;top:4px;bottom:4px;width:38%;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%2064%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23d8ecc9%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M6%2032%20C34%2016%2054%2048%2082%2032%20S134%2016%20162%2032%20S216%2048%20234%2030%22%2F%3E%3Cpath%20d%3D%22M6%2032%20C34%2048%2054%2016%2082%2032%20S134%2048%20162%2032%20S216%2016%20234%2034%22%2F%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2232%22%20r%3D%224.5%22%2F%3E%3Ccircle%20cx%3D%22122%22%20cy%3D%2232%22%20r%3D%224.5%22%2F%3E%3Ccircle%20cx%3D%22198%22%20cy%3D%2232%22%20r%3D%224.5%22%2F%3E%3Cpath%20d%3D%22M92%2022%20q12%20-14%2026%20-9%20q-12%2012%20-26%209%20Z%22%20fill%3D%22%23d8ecc9%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M150%2042%20q12%2014%2026%209%20q-12%20-12%20-26%20-9%20Z%22%20fill%3D%22%23d8ecc9%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M234%2030%20q-4%20-12%20-16%20-14%20q2%2010%208%2014%20q-8%202%20-10%2012%20q12%20-2%2018%20-12%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") no-repeat;background-size:100% 100%}
+.mp .ml.hd::before{right:7px;background-position:right center}
+.mp .ml.hd::after{left:7px;background-position:left center;transform:scaleX(-1)}
+.mp .ml.hd .hds{position:relative;z-index:1;background:var(--mpbg);color:var(--mg);border:1.5px solid #cfe8c8;outline:1.6px solid #1e4d2b;border-radius:15px;padding:.04em .8em;font-weight:700;font-size:.95em}
+.mp .ml.bs{justify-content:center;font-size:calc(var(--mfs)*1.28);font-weight:700;-webkit-text-stroke:.3px currentColor}
 .mp .ml>span{flex:none}
 .mp .ml .num{font-family:var(--uf);font-size:.5em;color:var(--mg);min-width:2.4em;height:2.4em;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cg fill=%22none%22 stroke=%22%233f8a4f%22 stroke-width=%223.4%22 stroke-linecap=%22round%22%3E%3Ccircle cx=%2250%22 cy=%2256%22 r=%2237%22/%3E%3Ccircle cx=%2250%22 cy=%2256%22 r=%2230%22 stroke-width=%222%22/%3E%3Ccircle cx=%2241%22 cy=%2212%22 r=%225.5%22/%3E%3Ccircle cx=%2259%22 cy=%2212%22 r=%225.5%22/%3E%3Cpath d=%22M36 19Q50 25 64 19%22 /%3E%3Cpath d=%22M15 38Q11 48 13 56M85 38Q89 48 87 56%22 stroke-width=%222.4%22/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;padding:0 .1em .05em;font-weight:700}
 .mp .ml .ay{padding:0 1px}
@@ -216,6 +221,16 @@ body.imm .mushaf.mpw.zm{overflow:auto}
 body.imm .mushaf.mpw.zm .mp{height:auto}
 body.imm .imh{display:block;position:fixed;top:calc(env(safe-area-inset-top) + 3px);left:50%;transform:translateX(-50%);z-index:41;width:64px;height:22px;border-radius:0 0 14px 14px;background:var(--pri);color:var(--pri-ink);font-size:14px;line-height:22px;text-align:center;opacity:.6;animation:imhf 3.5s forwards;padding:0}
 body.imm.ctl .imh{display:none}
+#aybar{display:none}
+body.imm #aybar{display:block;position:fixed;bottom:calc(64px + env(safe-area-inset-bottom));left:8px;right:8px;max-width:604px;margin:0 auto;z-index:35;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;visibility:hidden;transform:translateY(40%);transition:transform .22s ease,visibility .22s;box-shadow:0 4px 16px rgba(0,0,0,.14)}
+body.imm.ctl #aybar:not(:empty){visibility:visible;transform:none}
+#aybar .r1{display:flex;align-items:baseline;gap:8px;cursor:pointer}
+#aybar .r1 .t{flex:none;font-weight:700}
+#aybar .r1 .x{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#aybar .r2{display:flex;gap:6px;margin-top:8px}
+#aybar .ab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;aspect-ratio:1/1;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;font:inherit;font-size:12px;font-weight:700;color:var(--ink);cursor:pointer;padding:4px 2px}
+#aybar .ab span{line-height:1.2;text-align:center}
+#aybar .ab:active{background:var(--acc-soft)}
 @keyframes imhf{0%,65%{opacity:.6}100%{opacity:.14}}
 .imh::before{content:"";position:absolute;left:-18px;right:-18px;top:-6px;bottom:-18px}
 
@@ -248,7 +263,7 @@ body.imm.ctl .imh{display:none}
 /* ZeroHfz - تطبيق حفظ ومراجعة القرآن. ملف واحد، يعمل دون اتصال بعد أول تحميل.
    نص القرآن: رسم عثماني من مشروع Tanzil (tanzil.net) عبر alquran.cloud، وتم التحقق منه بمقارنته بمصدر ثانٍ.
    الخط: Amiri Quran (رخصة OFL). */
-const VERSION='1.4.3', APP='ZeroHfz', HOME_URL='https://apps.khidry.com/zerohfz/';
+const VERSION='1.4.6', APP='ZeroHfz', HOME_URL='https://apps.khidry.com/zerohfz/';
 const TEXT_SHA='58ab3a39d8d7f8aa3daade1ee3993421814e06e5534ba443448aae5f12c5cf0f';
 const D=JSON.parse(document.getElementById('qdata').textContent);
 const N=D.x.length;
@@ -413,18 +428,19 @@ function bmSet(c){const p=VP.page||1;layInit();const [pf]=pageItems(p);S.bmk=S.b
 let QD=null,QLOAD={},QWAIT={};
 function qInit(){if(!QD)QD=JSON.parse(document.getElementById('qcf').textContent);}
 function qUrl(p){return 'https://verses.quran.foundation/fonts/quran/hafs/v2/woff2/p'+p+'.woff2';}
+function wsp(b){const c=[...b],o=[];let i=0;while(i<c.length){let w=c[i];while(c[i+1]==='\u2009'){w+=c[i+2];i+=2;}o.push(w);i++;}return o.join('<s class="g"></s>');}
 function qEnsure(p){if(p<1||p>604||QLOAD[p]||QWAIT[p]||!window.FontFace)return;QWAIT[p]=1;
   const f=new FontFace('QP'+p,'url('+qUrl(p)+') format("woff2")');
   f.load().then(()=>{document.fonts.add(f);QLOAD[p]=1;delete QWAIT[p];if(VIEW==='mushaf'&&VP.page===p&&S.mview!=='text'&&!document.querySelector('.ovl'))render();}).catch(()=>{delete QWAIT[p];});}
 function mpHtml(p,opt){layInit();opt=opt||{};const row=LAY[p-1];const [pf,pe]=pageItems(p);const sw=opt.W;let k=0,h='';const useQ=!sw&&S.mfont!=='u'&&(qInit(),qEnsure(p),qEnsure(p+1),qEnsure(p-1),!!QLOAD[p]);let qa=itemAt(pageItems(p)[0])[0];const L=S.last;const hl=opt.hl;
   row.forEach((v,j)=>{
     if(v===null){h+='<div class="ml"></div>';return;}
-    if(v<0){h+=`<div class="ml hd"><span>سورة ${esc(D.n[-v-1])}</span></div>`;return;}
+    if(v<0){h+=`<div class="ml hd"><span class="hds">سورة ${esc(D.n[-v-1])}</span></div>`;return;}
     if(v===0){h+=`<div class="ml bs"><span>${esc(qpc(D.b))}</span></div>`;return;}
     if(useQ){let l='';const toks=(QD[p-1][j]||'').split(' ');
       toks.forEach((t,k)=>{const he=k<toks.length-1;if(!t)return;const body=he?t.slice(0,-1):t,mk=he?t.slice(-1):'';
         const c=['ay'];if(S.shade&&MEM[qa])c.push('mem');if(S.mist&&S.mist[qa])c.push('mis');if(hl&&qa>=hl[0]&&qa<=hl[1])c.push('cur');if(L&&L.i===qa)c.push('pos');
-        l+=`<span class="${c.join(' ')}" data-act="ayTap" data-i="${qa}">${body}${mk?`<span class="qe${SIM(qa)?' sim':''}">${ar(aNo(qa))}</span>`:''}</span>`;if(he)qa++;});
+        l+=`<span class="${c.join(' ')}" data-act="ayTap" data-i="${qa}">${wsp(body)}${mk?`<span class="qe${SIM(qa)?' sim':''}">${ar(aNo(qa))}</span>`:''}</span>`;if(he)qa++;});
       h+=`<div class="ml q" style="font-family:'QP${p}'"><span class="qw">${l}</span></div>`;return;}
     let a=v-1,b=pe;for(let q=j+1;q<row.length;q++){if(row[q]>0){b=row[q]-2;break;}}
     let [i,o]=itemAt(a),l='';
@@ -478,14 +494,18 @@ function viewSheet(){const nm=Object.keys(S.mist||{}).length;sheet(`<h3>عرض �
 function vMushaf(){const PV=S.mview!=='text';document.body.classList.toggle('wide',!!S.pw&&PV);let p=VP.page;if(!p)p=S.last?D.p[S.last.i]:1;p=Math.max(1,Math.min(604,p));VP.page=p;
   if(!S.last||D.p[S.last.i]!==p){if(!VP.keepLast)S.last={i:PS[p],ts:Date.now()};save();}
   const a=PS[p],b=pageEnd(p);const names=[...new Set(Array.from({length:b-a+1},(_,k)=>sOf(a+k)))].map(s=>D.n[s]).join(' · ');
-  after=()=>{if(PV)mpFitSoon($('#mush'));const el=$('#ay'+(VP.scrollTo!=null?VP.scrollTo:'x'));if(el)el.scrollIntoView({block:'center'});VP.scrollTo=null;const m=$('#mush');if(m){m.addEventListener('click',e=>{if(!document.body.classList.contains('imm'))return;if(CTL){CTL=false;document.body.classList.remove('ctl');e.stopPropagation();e.preventDefault();return;}if(e.target.closest('[data-act]'))return;CTL=true;document.body.classList.add('ctl');},true);let x0=0;m.addEventListener('touchstart',e=>{x0=e.changedTouches[0].clientX;},{passive:true});m.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x0;if((S.pz||100)>100)return;if(Math.abs(dx)>80&&CTL){CTL=false;document.body.classList.remove('ctl');}if(dx>80)gotoPage(p+1);else if(dx<-80)gotoPage(p-1);},{passive:true});}};
-  return `<div class="imh" data-act="ctlToggle">⌄</div><div class="pgctl"><div class="pgbar"><button class="btn sm" data-act="pgPrev" ${p<=1?'disabled':''}>→ السابقة</button><div class="mid"><b>صفحة ${ar(p)} من ${ar(604)}</b><span class="sub">${esc(names)} · الجزء ${ar(D.j[a])}</span></div><button class="btn sm" data-act="pgNext" ${p>=604?'disabled':''}>التالية ←</button></div>
+  after=()=>{if(PV)mpFitSoon($('#mush'));const el=$('#ay'+(VP.scrollTo!=null?VP.scrollTo:'x'));if(el)el.scrollIntoView({block:'center'});VP.scrollTo=null;const m=$('#mush');if(m){m.addEventListener('click',e=>{if(!document.body.classList.contains('imm'))return;if(CTL){CTL=false;document.body.classList.remove('ctl');e.stopPropagation();e.preventDefault();return;}if(e.target.closest('[data-act]'))return;CTL=true;document.body.classList.add('ctl');aybarFill();},true);let x0=0;m.addEventListener('touchstart',e=>{x0=e.changedTouches[0].clientX;},{passive:true});m.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x0;if((S.pz||100)>100)return;if(Math.abs(dx)>80&&CTL){CTL=false;document.body.classList.remove('ctl');}if(dx>80)gotoPage(p+1);else if(dx<-80)gotoPage(p-1);},{passive:true});}};
+  return `<div class="pgctl"><div class="pgbar"><button class="btn sm" data-act="pgPrev" ${p<=1?'disabled':''}>→ السابقة</button><div class="mid"><b>صفحة ${ar(p)} من ${ar(604)}</b><span class="sub">${esc(names)} · الجزء ${ar(D.j[a])}</span></div><button class="btn sm" data-act="pgNext" ${p>=604?'disabled':''}>التالية ←</button></div>
   <div class="row" style="margin-bottom:8px"><button class="btn sm grow" data-act="jumpSheet">🔎 انتقال</button>${PV?'<button class="btn sm pri grow" data-act="pageTasmee">🎙 سمّع الصفحة</button>':'<button class="btn sm" data-act="fontSheet">أ+</button>'}${PV?'<button class="btn sm" data-act="viewSheet">🔍 عرض</button><button class="btn sm" data-act="bmSheet">🔖</button>':''}<button class="btn sm" data-act="setMview" data-v="${PV?'text':'page'}">${PV?'📝 نص':'📄 صفحة'}</button></div></div>
   <div class="mushaf${PV?' mpw':''}${PV&&(S.pz||100)>100?' zm':''}" id="mush">${PV?mpHtml(p,{fill:true,hl:VP.hl}):pageHtml(p,VP.hl)}</div>
+  <div id="aybar"></div>
   <div class="note">اضغط على أي آية لتحديد موضع وقوفك أو لبدء تسميع أو استماع منها. المقاطع المحفوظة تظهر بتظليل أخضر خفيف (يمكن إيقافه من الإعدادات). ${PV?'أسطر الصفحة مطابقة لتقسيم مصحف المدينة (طبعة ١٤٠٥هـ، ١٥ سطرًا) وبخطوط صفحات مجمع الملك فهد (تُحمَّل أول مرة من الإنترنت ثم تُخزَّن)؛ يمكن التبديل إلى خط حفص من «عرض». اسحب يمينًا للصفحة التالية.':'تقسيم الصفحات حسب مصحف المدينة، لكن شكل الأسطر هنا مبسّط وليس صورة المصحف المطبوع.'}</div>`;}
 function gotoPage(p,keep){if(p<1||p>604)return;VP={page:p,keepLast:keep};if(VIEW!=='mushaf')VIEW='mushaf';render();window.scrollTo(0,0);}
 function openAt(i,hl){stopAll();VIEW='mushaf';VP={page:D.p[i],scrollTo:i,hl:hl||null,keepLast:true};if(!S.last||S.last.i!==i){/* لا نغيّر الموضع إلا إذا طلب المستخدم */if(!S.last)S.last={i,ts:Date.now()};}render();}
-function ayTap(i){const e=Math.min(pageEnd(D.p[i]),sEnd(i));sheet(`<h3>${esc(ref(i,i))}</h3><div class="qtext" style="font-size:22px;line-height:2">${esc(D.x[i])}</div>
+function aybarShow(i){const b=document.getElementById('aybar');if(!b)return;const e=Math.min(pageEnd(D.p[i]),sEnd(i));b.innerHTML=`<div class="r1" data-act="aySheet" data-i="${i}"><span class="t qtext">${esc(ref(i,i))}</span><span class="x qtext">${esc(D.x[i])}</span></div><div class="r2"><button class="ab" data-act="setLast" data-i="${i}">📍<span>هنا وقفت</span></button><button class="ab" data-act="startTasmee" data-a="${i}" data-b="${e}">🎙<span>سمّع من هنا</span></button><button class="ab" data-act="startListen" data-a="${i}" data-b="${e}">🎧<span>استمع من هنا</span></button><button class="ab" data-act="startRepeat" data-a="${i}" data-b="${i}">🔂<span>كرّر</span></button></div>`;}
+function aybarFill(){if(!document.body.classList.contains('imm')||!document.body.classList.contains('ctl'))return;const b=document.getElementById('aybar');if(!b||b.innerHTML)return;const p=VP.page;let i=(VP.sel!=null&&D.p[VP.sel]===p)?VP.sel:(S.last&&D.p[S.last.i]===p?S.last.i:PS[p]);aybarShow(i);}
+function ayTap(i){VP.sel=i;if(document.body.classList.contains('imm')){if(!CTL){CTL=true;document.body.classList.add('ctl');}aybarShow(i);}else aySheet(i);}
+function aySheet(i){const e=Math.min(pageEnd(D.p[i]),sEnd(i));sheet(`<h3>${esc(ref(i,i))}</h3><div class="qtext" style="font-size:22px;line-height:2">${esc(D.x[i])}</div>
   <div class="list"><button class="it btn ghost full" style="justify-content:flex-start" data-act="setLast" data-i="${i}">📍 <span class="t">هنا وقفت<small>يحفظه التطبيق كآخر موضع قراءة</small></span></button>
   <button class="it btn ghost full" style="justify-content:flex-start" data-act="startTasmee" data-a="${i}" data-b="${e}">🎙 <span class="t">سمّع من هنا<small>حتى ${esc(ref(e,e))}</small></span></button>
   <button class="it btn ghost full" style="justify-content:flex-start" data-act="startListen" data-a="${i}" data-b="${e}">🎧 <span class="t">استمع من هنا<small>يحتاج اتصالًا بالإنترنت</small></span></button>
@@ -860,9 +880,10 @@ const ACT={
    <label class="f">إلى صفحة (١–٦٠٤)</label><input class="inp" id="jP" type="number" min="1" max="604" inputmode="numeric" placeholder="${VP.page}"><button class="btn full" style="margin-top:8px" data-act="jumpPage">اذهب للصفحة</button>`),
  jumpSurah:()=>{const s=+$('#jS').value;closeSheet();gotoPage(D.p[D.s[s]],true);},jumpJuz:()=>{const j=+$('#jJ').value;closeSheet();gotoPage(D.p[JS[j]],true);},
  jumpPage:()=>{const p=parseInt($('#jP').value,10);if(p>=1&&p<=604){closeSheet();gotoPage(p,true);}else toast('اكتب رقمًا من ١ إلى ٦٠٤');},
- ctlToggle:()=>{CTL=!CTL;document.body.classList.toggle('ctl',CTL&&document.body.classList.contains('imm'));},viewSheet:()=>viewSheet(),mistSheet:()=>mistSheet(),mistClear:()=>{if(confirm('مسح سجل التعثّر؟')){S.mist={};save();closeSheet();render();}},goAy:d=>{closeSheet();gotoPage(D.p[+d.i],true);},
+ ctlToggle:()=>{CTL=!CTL;document.body.classList.toggle('ctl',CTL&&document.body.classList.contains('imm'));;aybarFill()},viewSheet:()=>viewSheet(),mistSheet:()=>mistSheet(),mistClear:()=>{if(confirm('مسح سجل التعثّر؟')){S.mist={};save();closeSheet();render();}},goAy:d=>{closeSheet();gotoPage(D.p[+d.i],true);},
  fontSheet:()=>sheet(`<h3>حجم الخط</h3><input type="range" min="22" max="46" value="${S.qs}" data-chg="qs2"><div class="qtext" style="font-size:var(--qs)">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div><button class="btn full" data-act="closeSheet" style="margin-top:10px">تم</button>`),
  ayTap:d=>ayTap(+d.i),
+ aySheet:d=>aySheet(+d.i),
  setLast:d=>{S.last={i:+d.i,ts:Date.now()};save();closeSheet();VP.keepLast=true;render();toast('تم حفظ موضع القراءة');},
  closeSheet:()=>closeSheet(),
   bmSheet:()=>bmSheet(),bmSet:d=>bmSet(d.c),bmGo:d=>{const b=S.bmk&&S.bmk[d.c];if(b){closeSheet();gotoPage(b.p,true);}},bmDel:d=>{if(S.bmk)delete S.bmk[d.c];save();render();bmSheet();},
