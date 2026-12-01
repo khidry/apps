@@ -1,6 +1,6 @@
-/* ZeroShp service worker 1.2.0
+/* ZeroShp service worker 1.2.1
    index.html: الشبكة أولًا ثم النسخة المخزنة عند انقطاع الاتصال. باقي الملفات: من الكاش مع تحديث في الخلفية. */
-const V='1.2.0',C='zeroshp-v'+V;
+const V='1.2.1',C='zeroshp-v'+V;
 const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k.startsWith('zeroshp-')).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
