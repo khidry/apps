@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ZeroNot - ملاحظات</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Cpath d='M18 14h20l10 10v26H18z' fill='%23fff'/%3E%3Cpath d='M24 32h18M24 39h18M24 46h10' stroke='%230f766e' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f4f6f6;--card:#fff;--tx:#12201f;--mu:#667;--pr:#0f766e;--pr2:#14b8a6;--bd:#dde5e4;--dn:#dc2626;--sh:0 2px 8px #0001}
+[data-th=dark]{--bg:#0d1514;--card:#16211f;--tx:#e6f0ee;--mu:#8fa5a1;--bd:#25342f;--sh:0 2px 8px #0006}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Segoe UI",Tahoma,sans-serif;font-size:16px}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{max-width:760px;margin:auto;min-height:100vh;padding-bottom:90px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 14px 8px}
+.top{display:flex;gap:8px;align-items:center}
+.top h1{font-size:20px;margin:0;flex:1;color:var(--pr)}
+.ib{background:var(--card);border:1px solid var(--bd);border-radius:12px;width:40px;height:40px;font-size:18px;box-shadow:var(--sh)}
+.search{width:100%;margin-top:8px;padding:11px 14px;border-radius:14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+.chip{white-space:nowrap;padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--bd);font-size:14px}
+.chip.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+.list{padding:6px 14px;display:grid;gap:10px}
+.note{background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:var(--sh);border-inline-start:5px solid var(--c,var(--pr));cursor:pointer}
+.note h3{margin:0 0 4px;font-size:17px}.note p{margin:0;color:var(--mu);font-size:14px;max-height:3.2em;overflow:hidden;white-space:pre-wrap}
+.meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;font-size:12px;color:var(--mu);align-items:center}
+.tag{background:var(--bg);border-radius:8px;padding:2px 8px}
+.fab{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 20px);inset-inline-start:20px;width:58px;height:58px;border-radius:50%;background:var(--pr);color:#fff;border:0;font-size:30px;box-shadow:0 4px 14px #0004;z-index:6}
+.empty{text-align:center;color:var(--mu);padding:50px 20px}
+.modal{position:fixed;inset:0;background:var(--bg);z-index:20;overflow:auto;display:none;flex-direction:column}
+.modal.show{display:flex}
+.mh{display:flex;gap:6px;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;position:sticky;top:0;background:var(--bg);z-index:2;flex-wrap:wrap}
+.mb{padding:6px 14px 40px;max-width:760px;width:100%;margin:auto}
+.title{width:100%;font-size:22px;font-weight:700;border:0;background:transparent;color:var(--tx);padding:8px 0;outline:0}
+.body{width:100%;min-height:220px;border:0;background:transparent;color:var(--tx);font:inherit;line-height:1.7;resize:vertical;outline:0}
+.tb{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.tb button,.btn{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:7px 11px;font-size:14px}
+.btn.p{background:var(--pr);color:#fff;border-color:var(--pr)}.btn.d{color:var(--dn)}
+.sec{background:var(--card);border-radius:14px;padding:12px;margin:10px 0;border:1px solid var(--bd)}
+.sec h4{margin:0 0 8px;font-size:15px;color:var(--pr)}
+.att{display:flex;gap:8px;align-items:center;padding:8px;border:1px solid var(--bd);border-radius:12px;margin:6px 0;background:var(--bg)}
+.att img{width:46px;height:46px;object-fit:cover;border-radius:8px}.att .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.ck{display:flex;gap:8px;align-items:center;margin:4px 0}.ck input[type=text]{flex:1;border:0;border-bottom:1px solid var(--bd);background:transparent;color:var(--tx);font:inherit;padding:4px}
+.ck.done input[type=text]{text-decoration:line-through;color:var(--mu)}
+.colors{display:flex;gap:8px}.colors i{width:26px;height:26px;border-radius:50%;display:inline-block;border:2px solid transparent}.colors i.on{border-color:var(--tx)}
+.viewer{position:fixed;inset:0;background:#000d;z-index:40;display:none;flex-direction:column}.viewer.show{display:flex}
+.viewer .vb{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:10px}
+.viewer img,.viewer video{max-width:100%;max-height:100%}.viewer iframe{width:100%;height:100%;border:0;background:#fff}
+.viewer pre{background:var(--card);color:var(--tx);padding:14px;border-radius:12px;max-width:100%;max-height:100%;overflow:auto;white-space:pre-wrap;direction:ltr;text-align:left}
+.viewer table{background:var(--card);color:var(--tx);border-collapse:collapse;direction:ltr}.viewer td,.viewer th{border:1px solid var(--bd);padding:4px 8px}
+.vh{display:flex;gap:8px;padding:calc(env(safe-area-inset-top)+10px) 12px 6px;color:#fff;align-items:center}.vh b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:12px;z-index:99;display:none;max-width:90%}
+.banner{background:var(--pr);color:#fff;padding:10px 14px;text-align:center;display:none;cursor:pointer}
+.rendered{line-height:1.8}.rendered h1,.rendered h2,.rendered h3{margin:.6em 0 .2em}.rendered code{background:var(--bg);padding:1px 5px;border-radius:5px;direction:ltr}.rendered blockquote{margin:6px 0;padding:2px 10px;border-inline-start:3px solid var(--pr);color:var(--mu)}
+select,input.f{font:inherit;padding:8px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);width:100%;margin:4px 0}
+.row{display:flex;gap:8px;align-items:center;margin:6px 0}.row>*{flex:1}
+.ai{white-space:pre-wrap;background:var(--bg);border-radius:10px;padding:10px;margin-top:8px;line-height:1.7}
+</style></head><body>
+<div id="app">
+<div class="banner" id="ban">يوجد إصدار جديد. اضغط للتحديث</div>
+<header>
+ <div class="top"><h1>ZeroNot ملاحظات</h1>
+ <button class="ib" id="bSort" title="ترتيب">⇅</button><button class="ib" id="bSet" title="الإعدادات">⚙</button></div>
+ <input class="search" id="q" placeholder="بحث في العناوين والنصوص والمرفقات والوسوم">
+ <div class="chips" id="chips"></div>
+</header>
+<div class="list" id="list"></div>
+</div>
+<button class="fab" id="fab">+</button>
+
+<div class="modal" id="ed"><div class="mh">
+ <button class="btn" id="eBack">→ رجوع</button><button class="btn" id="ePin">📌</button><button class="btn" id="eLock">🔓</button>
+ <button class="btn" id="eView">👁 عرض</button><button class="btn" id="eShare">مشاركة</button><button class="btn d" id="eDel">حذف</button></div>
+<div class="mb">
+ <input class="title" id="eT" placeholder="العنوان (يُقترح تلقائيا لو تركته فارغا)">
+ <div class="tb"><button data-f="**">B</button><button data-f="_">I</button><button data-f="# ">H</button><button data-f="- ">• قائمة</button><button data-f="> ">اقتباس</button><button data-f="`">كود</button><button id="bDate">تاريخ اليوم</button></div>
+ <textarea class="body" id="eB" placeholder="اكتب ملاحظتك هنا. يدعم Markdown بسيط."></textarea>
+ <div class="sec"><h4>قائمة مهام</h4><div id="eC"></div><button class="btn" id="addC">+ بند</button></div>
+ <div class="sec"><h4>المرفقات (صور، PDF، نصوص، CSV، JSON، صوت، فيديو، أي ملف)</h4><div id="eA"></div>
+  <div class="row"><button class="btn" id="addF">📎 إرفاق ملف</button><button class="btn" id="addI">📷 صورة/كاميرا</button></div>
+  <input type="file" id="fF" multiple hidden><input type="file" id="fI" accept="image/*" capture="environment" hidden></div>
+ <div class="sec"><h4>التصنيف والوسوم</h4>
+  <div class="row"><select id="eCat"></select><input class="f" id="eTags" placeholder="وسوم مفصولة بفاصلة"></div>
+  <div class="colors" id="eCol"></div>
+  <div class="row"><input class="f" id="eRem" type="datetime-local"></div></div>
+ <div class="sec"><h4>الذكاء الاصطناعي</h4>
+  <div class="tb"><button data-ai="smart">تصنيف ووسوم ذكية</button><button data-ai="sum">تلخيص</button><button data-ai="title">عنوان مقترح</button><button data-ai="tasks">استخراج مهام</button><button data-ai="rel">ملاحظات مشابهة</button><button data-ai="fix">تحسين الصياغة*</button><button data-ai="tr">ترجمة*</button><button data-ai="ask">اسأل عن الملاحظة*</button></div>
+  <div style="font-size:12px;color:var(--mu)">بدون علامة: يعمل على الجهاز بدون إنترنت. * يحتاج مفتاح ذكاء اصطناعي في الإعدادات.</div>
+  <div class="ai" id="aiOut" style="display:none"></div></div>
+ <div id="eInfo" style="color:var(--mu);font-size:12px"></div>
+</div></div>
+
+<div class="modal" id="set"><div class="mh"><button class="btn" id="sBack">→ رجوع</button><b>الإعدادات</b></div><div class="mb">
+ <div class="sec"><h4>المظهر</h4><select id="sTh"><option value="auto">تلقائي</option><option value="light">فاتح</option><option value="dark">داكن</option></select></div>
+ <div class="sec"><h4>القفل بالرقم السري</h4><div style="font-size:13px;color:var(--mu)">الملاحظات المقفلة يظهر عنوانها فقط، وتحتاج الرقم لفتحها.</div><div class="row"><input class="f" id="sPin" inputmode="numeric" placeholder="رقم سري جديد"><button class="btn" id="sPinB">حفظ</button></div></div>
+ <div class="sec"><h4>الذكاء الاصطناعي السحابي (اختياري)</h4><div style="font-size:13px;color:var(--mu)">تحتاج مفتاح API من مزود متوافق مع OpenAI. المفتاح يبقى على جهازك ويُرسل فقط للمزود عند استخدام الميزة. النص المرسل هو نص الملاحظة التي تضغط عليها.</div>
+  <input class="f" id="sUrl" placeholder="العنوان: https://api.openai.com/v1"><input class="f" id="sMod" placeholder="النموذج: gpt-4o-mini"><input class="f" id="sKey" type="password" placeholder="المفتاح"><button class="btn p" id="sAiB">حفظ</button></div>
+ <div class="sec"><h4>النسخ الاحتياطي</h4><div class="row"><button class="btn" id="bkE">تصدير نسخة (مع المرفقات)</button><button class="btn" id="bkI">استيراد</button></div><input type="file" id="bkF" accept=".json" hidden>
+  <div class="row"><button class="btn" id="bkMd">تصدير كل الملاحظات نص</button></div></div>
+ <div class="sec"><h4>سلة المحذوفات</h4><div id="trash"></div></div>
+ <div class="sec"><h4>التطبيق</h4><div>الإصدار <b id="ver"></b></div><div class="row"><button class="btn p" id="upd">التحقق من تحديث</button></div><div id="stat" style="color:var(--mu);font-size:13px;margin-top:6px"></div></div>
+</div></div>
+
+<div class="viewer" id="vw"><div class="vh"><button class="btn" id="vC">✕</button><b id="vN"></b><button class="btn" id="vD">حفظ</button></div><div class="vb" id="vB"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const VER='1.0.0';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const CATS={all:'الكل',general:'عام',tasks:'مهام',shopping:'مشتريات',work:'عمل',study:'دراسة',finance:'مالية',health:'صحة',ideas:'أفكار',links:'روابط',religion:'ديني',personal:'شخصي'};
+const KW={tasks:'مهمة مهام موعد تذكير اجتماع deadline todo task تسليم لازم يجب انجاز',shopping:'شراء اشتري مشتريات سوق قائمة بقالة خضار فواكه buy shopping grocery',work:'عمل شركة عميل مشروع تقرير مدير فريق client project report meeting عرض عقد',study:'دراسة مذاكرة امتحان محاضرة كتاب بحث تعلم دورة exam lecture study course',finance:'فاتورة مبلغ ريال جنيه دولار دفع حساب راتب ميزانية سداد قسط invoice payment budget $',health:'دواء طبيب موعد علاج رياضة تمرين دكتور وصفة صحة diet doctor',ideas:'فكرة اقتراح تصور مشروع جديد idea concept brainstorm',religion:'قرآن آية حديث دعاء صلاة ورد ذكر تفسير الله',personal:'يوميات مذكرات شعور اليوم عائلة سفر رحلة هدية'};
+const COLS=['#0f766e','#2563eb','#9333ea','#db2777','#ea580c','#ca8a04','#16a34a','#64748b'];
+const STOP=new Set('في من على الى إلى عن مع هذا هذه ذلك التي الذي ان أن كان كانت لا ما هو هي ثم او أو قد كل بعد قبل the a an of to in and is for on with that this are was be as at by it'.split(' '));
+let S={notes:[],set:{th:'auto',pin:'',url:'https://api.openai.com/v1',mod:'gpt-4o-mini',key:''}},cat='all',sort='upd',cur=null,unlocked=false;
+/* IndexedDB */
+let db;const idb=()=>new Promise((r,j)=>{const q=indexedDB.open('zeronot',1);q.onupgradeneeded=()=>{q.result.createObjectStore('files',{keyPath:'id'});};q.onsuccess=()=>{db=q.result;r()};q.onerror=j});
+const fput=f=>new Promise(r=>{const t=db.transaction('files','readwrite');t.objectStore('files').put(f);t.oncomplete=r});
+const fget=id=>new Promise(r=>{const q=db.transaction('files').objectStore('files').get(id);q.onsuccess=()=>r(q.result)});
+const fdel=id=>new Promise(r=>{const t=db.transaction('files','readwrite');t.objectStore('files').delete(id);t.oncomplete=r});
+const fall=()=>new Promise(r=>{const q=db.transaction('files').objectStore('files').getAll();q.onsuccess=()=>r(q.result)});
+const save=()=>localStorage.setItem('zeronot',JSON.stringify(S));
+function load(){try{const d=JSON.parse(localStorage.getItem('zeronot'));if(d){S.notes=d.notes||[];Object.assign(S.set,d.set||{})}}catch(e){}}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600)}
+/* theme */
+function theme(){const t=S.set.th;document.documentElement.dataset.th=t==='auto'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):t}
+/* smart on-device */
+const norm=s=>s.toLowerCase().replace(/[\u064B-\u0652]/g,'').replace(/[إأآ]/g,'ا');
+function words(t){return norm(t).match(/[\u0600-\u06FFa-z0-9]{3,}/g)||[]}
+function classify(n){const text=norm((n.title||'')+' '+n.body+' '+n.checks.map(c=>c.t).join(' '));let best='general',bs=0;
+ for(const k in KW){let s=0;KW[k].split(' ').forEach(w=>{if(text.includes(norm(w)))s++});if(k==='links'||0){}if(s>bs){bs=s;best=k}}
+ if(/https?:\/\/|www\./.test(n.body)&&bs<2)best='links';
+ if(n.checks.length>=3&&bs<2)best='tasks';return best}
+function keywords(t,k=5){const f={};words(t).forEach(w=>{if(!STOP.has(w))f[w]=(f[w]||0)+1});return Object.entries(f).sort((a,b)=>b[1]-a[1]).slice(0,k).map(x=>x[0])}
+function sentences(t){return t.split(/(?<=[.!؟?\n])\s+/).map(s=>s.trim()).filter(s=>s.length>8)}
+function summarize(t,n=3){const ss=sentences(t);if(ss.length<=n)return ss.join('\n');const f={};words(t).forEach(w=>{if(!STOP.has(w))f[w]=(f[w]||0)+1});
+ const sc=ss.map((s,i)=>({s,i,v:words(s).reduce((a,w)=>a+(f[w]||0),0)/Math.sqrt(words(s).length+1)}));
+ return sc.sort((a,b)=>b.v-a.v).slice(0,n).sort((a,b)=>a.i-b.i).map(x=>'• '+x.s).join('\n')}
+function autoTitle(n){const l=(n.body.split('\n').find(x=>x.trim())||n.checks[0]?.t||'').replace(/^[#>\-*\s]+/,'').trim();return l.slice(0,50)||'ملاحظة بدون عنوان'}
+function extractTasks(t){return t.split('\n').map(l=>l.trim()).filter(l=>/^(-|\*|•|\[ \]|\d+[.)])\s*/.test(l)||/(لازم|يجب|اشتري|اتصل|ارسل|أرسل|todo|must|need to|remember)/i.test(l)).map(l=>l.replace(/^(-|\*|•|\[ \]|\d+[.)])\s*/,'')).filter(Boolean)}
+function related(n){const a=new Set(keywords(n.title+' '+n.body,12));return S.notes.filter(x=>x.id!==n.id&&!x.del).map(x=>({x,s:[...new Set(keywords(x.title+' '+x.body,12))].filter(w=>a.has(w)).length})).filter(o=>o.s>0).sort((a,b)=>b.s-a.s).slice(0,5)}
+function md(t){let h=esc(t).replace(/^### (.*)$/gm,'<h3>$1</h3>').replace(/^## (.*)$/gm,'<h2>$1</h2>').replace(/^# (.*)$/gm,'<h1>$1</h1>').replace(/^&gt; (.*)$/gm,'<blockquote>$1</blockquote>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|\s)_(.+?)_/g,'$1<i>$2</i>').replace(/`(.+?)`/g,'<code>$1</code>').replace(/^[-•] (.*)$/gm,'<li>$1</li>').replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g,'<br>');return h}
+/* list */
+function vis(n){return!n.del}
+function render(){const q=norm($('#q').value.trim());
+ $('#chips').innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="chip ${cat===k?'on':''}" data-c="${k}">${v}</button>`).join('')+`<button class="chip ${cat==='pin'?'on':''}" data-c="pin">📌 مثبتة</button><button class="chip ${cat==='arc'?'on':''}" data-c="arc">🗄 أرشيف</button><button class="chip ${cat==='rem'?'on':''}" data-c="rem">⏰ تذكيرات</button>`;
+ let l=S.notes.filter(n=>!n.del&&(cat==='arc'?n.arc:!n.arc));
+ if(cat==='pin')l=l.filter(n=>n.pin);else if(cat==='rem')l=l.filter(n=>n.rem);else if(cat!=='all'&&cat!=='arc')l=l.filter(n=>n.cat===cat);
+ if(q)l=l.filter(n=>norm(n.title+' '+(n.lock?'':n.body)+' '+n.tags.join(' ')+' '+n.files.map(f=>f.name+' '+(f.text||'')).join(' ')+' '+n.checks.map(c=>c.t).join(' ')).includes(q));
+ l.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||(sort==='title'?a.title.localeCompare(b.title,'ar'):sort==='cre'?b.cre-a.cre:b.upd-a.upd));
+ $('#list').innerHTML=l.length?l.map(n=>{const done=n.checks.filter(c=>c.d).length;return`<div class="note" data-id="${n.id}" style="--c:${n.col}"><h3>${n.pin?'📌 ':''}${n.lock?'🔒 ':''}${esc(n.title||autoTitle(n))}</h3>${n.lock?'<p>ملاحظة مقفلة</p>':`<p>${esc(n.body.slice(0,200))}</p>`}<div class="meta"><span class="tag">${CATS[n.cat]||'عام'}</span>${n.tags.slice(0,3).map(t=>`<span class="tag">#${esc(t)}</span>`).join('')}${n.checks.length?`<span>☑ ${done}/${n.checks.length}</span>`:''}${n.files.length?`<span>📎 ${n.files.length}</span>`:''}${n.rem?`<span>⏰ ${new Date(n.rem).toLocaleString('ar')}</span>`:''}<span style="margin-inline-start:auto">${new Date(n.upd).toLocaleDateString('ar')}</span></div></div>`}).join(''):'<div class="empty">لا توجد ملاحظات هنا.<br>اضغط + لإضافة ملاحظة.</div>'}
+$('#chips').onclick=e=>{const c=e.target.dataset.c;if(c){cat=c;render()}};
+$('#q').oninput=render;
+$('#bSort').onclick=()=>{sort=sort==='upd'?'cre':sort==='cre'?'title':'upd';toast('الترتيب: '+{upd:'آخر تعديل',cre:'تاريخ الإنشاء',title:'العنوان'}[sort]);render()};
+$('#list').onclick=e=>{const n=e.target.closest('.note');if(n)openNote(n.dataset.id)};
+/* editor */
+function newNote(){return{id:uid(),title:'',body:'',checks:[],files:[],tags:[],cat:'general',col:COLS[0],pin:false,arc:false,lock:false,rem:'',cre:Date.now(),upd:Date.now(),del:0,manual:false}}
+$('#fab').onclick=()=>{const n=newNote();S.notes.push(n);openNote(n.id,true)};
+function openNote(id,fresh){const n=S.notes.find(x=>x.id===id);
+ if(n.lock&&!unlocked){const p=prompt('الرقم السري');if(p!==S.set.pin){toast('رقم خاطئ');return}unlocked=true;setTimeout(()=>unlocked=false,300000)}
+ cur=n;$('#eT').value=n.title;$('#eB').value=n.body;$('#eTags').value=n.tags.join(', ');$('#eRem').value=n.rem;
+ $('#eCat').innerHTML=Object.entries(CATS).filter(([k])=>k!=='all').map(([k,v])=>`<option value="${k}" ${n.cat===k?'selected':''}>${v}</option>`).join('');
+ $('#eCol').innerHTML=COLS.map(c=>`<i data-c="${c}" style="background:${c}" class="${n.col===c?'on':''}"></i>`).join('');
+ $('#ePin').style.background=n.pin?'var(--pr2)':'';$('#eLock').textContent=n.lock?'🔒':'🔓';$('#aiOut').style.display='none';
+ drawC();drawA();info();$('#ed').classList.add('show');if(fresh)$('#eT').focus()}
+function info(){$('#eInfo').textContent=`أُنشئت ${new Date(cur.cre).toLocaleString('ar')} · عدلت ${new Date(cur.upd).toLocaleString('ar')} · ${words(cur.body).length} كلمة`}
+function touch(){cur.upd=Date.now();save();info()}
+function collect(){cur.title=$('#eT').value;cur.body=$('#eB').value;cur.tags=$('#eTags').value.split(/[,،]/).map(x=>x.trim()).filter(Boolean);cur.cat=$('#eCat').value;cur.rem=$('#eRem').value;touch()}
+['#eT','#eB','#eTags','#eRem'].forEach(s=>$(s).addEventListener('input',collect));
+$('#eCat').onchange=()=>{cur.manual=true;collect()};
+$('#eCol').onclick=e=>{if(e.target.dataset.c){cur.col=e.target.dataset.c;$$('#eCol i').forEach(i=>i.classList.toggle('on',i.dataset.c===cur.col));touch()}};
+$('#eBack').onclick=()=>{collect();const empty=!cur.title&&!cur.body&&!cur.checks.length&&!cur.files.length;
+ if(empty){S.notes=S.notes.filter(n=>n!==cur)}else{if(!cur.title)cur.title=autoTitle(cur);if(!cur.manual&&cur.cat==='general'){cur.cat=classify(cur);if(!cur.tags.length)cur.tags=keywords(cur.title+' '+cur.body,3)}}
+ save();$('#ed').classList.remove('show');render();cur=null};
+$('#ePin').onclick=()=>{cur.pin=!cur.pin;$('#ePin').style.background=cur.pin?'var(--pr2)':'';touch()};
+$('#eLock').onclick=()=>{if(!S.set.pin){toast('حدد رقما سريا من الإعدادات أولا');return}cur.lock=!cur.lock;$('#eLock').textContent=cur.lock?'🔒':'🔓';touch()};
+$('#eDel').onclick=()=>{if(confirm('نقل إلى السلة؟')){cur.del=Date.now();save();$('#ed').classList.remove('show');render();cur=null}};
+$('#eShare').onclick=async()=>{collect();const t=(cur.title?cur.title+'\n\n':'')+cur.body+(cur.checks.length?'\n\n'+cur.checks.map(c=>(c.d?'[x] ':'[ ] ')+c.t).join('\n'):'');try{if(navigator.share)await navigator.share({title:cur.title,text:t});else{await navigator.clipboard.writeText(t);toast('تم النسخ')}}catch(e){}};
+$('#eView').onclick=()=>{collect();const v=$('#vw');$('#vN').textContent=cur.title||'عرض';$('#vD').style.display='none';$('#vB').innerHTML=`<div class="rendered sec" style="width:100%;max-height:100%;overflow:auto">${md(cur.body)}${cur.checks.map(c=>`<div>${c.d?'☑':'☐'} ${esc(c.t)}</div>`).join('')}</div>`;v.classList.add('show')};
+$$('.tb [data-f]').forEach(b=>b.onclick=()=>{const t=$('#eB'),f=b.dataset.f,s=t.selectionStart,e=t.selectionEnd,v=t.value;
+ if(/^[#\-> ]/.test(f)){const ls=v.lastIndexOf('\n',s-1)+1;t.value=v.slice(0,ls)+f+v.slice(ls)}else t.value=v.slice(0,s)+f+v.slice(s,e)+f+v.slice(e);collect();t.focus()});
+$('#bDate').onclick=()=>{const t=$('#eB');t.value+=(t.value?'\n':'')+new Date().toLocaleString('ar');collect()};
+function drawC(){$('#eC').innerHTML=cur.checks.map((c,i)=>`<div class="ck ${c.d?'done':''}"><input type="checkbox" ${c.d?'checked':''} data-i="${i}"><input type="text" value="${esc(c.t)}" data-t="${i}"><button class="btn" data-x="${i}">✕</button></div>`).join('')}
+$('#eC').onchange=e=>{if(e.target.dataset.i!==undefined){cur.checks[e.target.dataset.i].d=e.target.checked;touch();drawC()}};
+$('#eC').oninput=e=>{if(e.target.dataset.t!==undefined){cur.checks[e.target.dataset.t].t=e.target.value;touch()}};
+$('#eC').onclick=e=>{if(e.target.dataset.x!==undefined){cur.checks.splice(e.target.dataset.x,1);touch();drawC()}};
+$('#addC').onclick=()=>{cur.checks.push({t:'',d:false});touch();drawC();const i=$$('#eC [data-t]');i[i.length-1].focus()};
+/* files */
+const kind=f=>{const n=f.name.toLowerCase(),t=f.type||'';return t.startsWith('image/')?'img':t==='application/pdf'||n.endsWith('.pdf')?'pdf':t.startsWith('audio/')?'aud':t.startsWith('video/')?'vid':n.endsWith('.csv')?'csv':n.endsWith('.json')?'json':/\.(md|markdown)$/.test(n)?'md':t.startsWith('text/')||/\.(txt|log|xml|html|js|css|ini|yml|yaml)$/.test(n)?'txt':'bin'};
+const ICON={img:'🖼',pdf:'📕',aud:'🎵',vid:'🎬',csv:'📊',json:'{}',md:'📝',txt:'📄',bin:'📦'};
+async function addFiles(fl){for(const f of fl){const id=uid(),k=kind(f);let text='';if(['csv','json','md','txt'].includes(k)&&f.size<2e6)text=(await f.text()).slice(0,20000);
+ await fput({id,name:f.name,type:f.type,blob:f});cur.files.push({id,name:f.name,type:f.type,size:f.size,k,text})}
+ touch();drawA();toast('تمت الإضافة')}
+$('#addF').onclick=()=>$('#fF').click();$('#addI').onclick=()=>$('#fI').click();
+$('#fF').onchange=e=>{addFiles(e.target.files);e.target.value=''};$('#fI').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+async function drawA(){const h=[];for(const f of cur.files){let th=`<span style="font-size:30px;width:46px;text-align:center">${ICON[f.k]}</span>`;if(f.k==='img'){const r=await fget(f.id);if(r)th=`<img src="${URL.createObjectURL(r.blob)}">`}
+ h.push(`<div class="att" data-id="${f.id}">${th}<div class="n">${esc(f.name)}<br><small>${(f.size/1024).toFixed(0)} ك.ب</small></div><button class="btn" data-o="${f.id}">عرض</button><button class="btn d" data-r="${f.id}">✕</button></div>`)}
+ $('#eA').innerHTML=h.join('')||'<div style="color:var(--mu);font-size:13px">لا توجد مرفقات</div>'}
+$('#eA').onclick=async e=>{const o=e.target.dataset.o,r=e.target.dataset.r;if(o)openFile(o);if(r&&confirm('حذف المرفق؟')){await fdel(r);cur.files=cur.files.filter(f=>f.id!==r);touch();drawA()}};
+async function openFile(id){const m=cur.files.find(f=>f.id===id),r=await fget(id);if(!r){toast('الملف غير موجود');return}const u=URL.createObjectURL(r.blob),b=$('#vB');$('#vN').textContent=m.name;$('#vD').style.display='';$('#vD').onclick=()=>{const a=document.createElement('a');a.href=u;a.download=m.name;a.click()};
+ if(m.k==='img')b.innerHTML=`<img src="${u}">`;else if(m.k==='pdf')b.innerHTML=`<iframe src="${u}"></iframe>`;else if(m.k==='aud')b.innerHTML=`<audio controls src="${u}" style="width:100%"></audio>`;else if(m.k==='vid')b.innerHTML=`<video controls playsinline src="${u}"></video>`;
+ else if(m.k==='csv'){const rows=(await r.blob.text()).split(/\r?\n/).slice(0,300).map(l=>l.split(/,|;|\t/));b.innerHTML=`<div style="max-height:100%;overflow:auto"><table>${rows.map((c,i)=>`<tr>${c.map(x=>`<${i?'td':'th'}>${esc(x)}</${i?'td':'th'}>`).join('')}</tr>`).join('')}</table></div>`}
+ else if(m.k==='json'){let t=await r.blob.text();try{t=JSON.stringify(JSON.parse(t),null,2)}catch(e){}b.innerHTML=`<pre>${esc(t.slice(0,200000))}</pre>`}
+ else if(m.k==='md'){b.innerHTML=`<div class="rendered sec" style="width:100%;max-height:100%;overflow:auto">${md((await r.blob.text()).slice(0,200000))}</div>`}
+ else if(m.k==='txt')b.innerHTML=`<pre>${esc((await r.blob.text()).slice(0,200000))}</pre>`;
+ else b.innerHTML=`<div class="sec">لا يمكن عرض هذا النوع داخل التطبيق. اضغط حفظ لفتحه.</div>`;$('#vw').classList.add('show')}
+$('#vC').onclick=()=>{$('#vw').classList.remove('show');$('#vB').innerHTML=''};
+/* AI */
+const out=t=>{const o=$('#aiOut');o.style.display='block';o.textContent=t};
+async function cloud(sys,user){if(!S.set.key){out('هذه الميزة تحتاج مفتاح ذكاء اصطناعي. أضفه من الإعدادات.');return null}out('جاري المعالجة...');
+ try{const r=await fetch(S.set.url.replace(/\/$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+S.set.key},body:JSON.stringify({model:S.set.mod,messages:[{role:'system',content:sys},{role:'user',content:user}]})});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);return j.choices[0].message.content}catch(e){out('تعذر الاتصال: '+e.message);return null}}
+$$('[data-ai]').forEach(b=>b.onclick=async()=>{collect();const a=b.dataset.ai,txt=cur.body+'\n'+cur.checks.map(c=>c.t).join('\n');
+ if(a==='smart'){const c=classify(cur),k=keywords(cur.title+' '+cur.body,4);cur.cat=c;cur.tags=[...new Set([...cur.tags,...k])];$('#eCat').value=c;$('#eTags').value=cur.tags.join(', ');touch();out(`التصنيف: ${CATS[c]}\nالوسوم: ${k.join('، ')}`)}
+ else if(a==='sum')out(summarize(cur.body)||'النص قصير للتلخيص');
+ else if(a==='title'){const t=autoTitle(cur);$('#eT').value=t;collect();out('العنوان: '+t)}
+ else if(a==='tasks'){const t=extractTasks(cur.body);if(!t.length)return out('لم أجد مهام في النص');t.forEach(x=>cur.checks.push({t:x,d:false}));touch();drawC();out('أُضيفت '+t.length+' مهمة إلى القائمة')}
+ else if(a==='rel'){const r=related(cur);out(r.length?r.map(o=>'• '+(o.x.title||autoTitle(o.x))).join('\n'):'لا توجد ملاحظات مشابهة')}
+ else{const P={fix:['حسن صياغة النص مع الحفاظ على المعنى واللغة.',txt],tr:['ترجم النص: من العربية إلى الإنجليزية، ومن غيرها إلى العربية.',txt],ask:['أجب عن السؤال بناء على الملاحظة فقط.',null]};
+  let u=P[a][1];if(a==='ask'){const q=prompt('سؤالك');if(!q)return;u='الملاحظة:\n'+txt+'\n\nالسؤال: '+q}
+  const r=await cloud(P[a][0],u);if(r)out(r)}});
+/* settings */
+$('#bSet').onclick=()=>{$('#sTh').value=S.set.th;$('#sUrl').value=S.set.url;$('#sMod').value=S.set.mod;$('#sKey').value=S.set.key;$('#ver').textContent=VER;drawTrash();$('#set').classList.add('show')};
+$('#sBack').onclick=()=>$('#set').classList.remove('show');
+$('#sTh').onchange=()=>{S.set.th=$('#sTh').value;save();theme()};
+$('#sPinB').onclick=()=>{S.set.pin=$('#sPin').value.trim();save();toast('تم حفظ الرقم');$('#sPin').value=''};
+$('#sAiB').onclick=()=>{S.set.url=$('#sUrl').value.trim();S.set.mod=$('#sMod').value.trim();S.set.key=$('#sKey').value.trim();save();toast('تم الحفظ')};
+function drawTrash(){const t=S.notes.filter(n=>n.del);$('#trash').innerHTML=t.length?t.map(n=>`<div class="att"><div class="n">${esc(n.title||autoTitle(n))}</div><button class="btn" data-rs="${n.id}">استرجاع</button><button class="btn d" data-pd="${n.id}">حذف نهائي</button></div>`).join('')+'<button class="btn d" id="emptyT">إفراغ السلة</button>':'<div style="color:var(--mu);font-size:13px">السلة فارغة</div>'}
+$('#trash').onclick=async e=>{const d=e.target.dataset;if(d.rs){S.notes.find(n=>n.id===d.rs).del=0}
+ else if(d.pd||e.target.id==='emptyT'){if(!confirm('حذف نهائي؟'))return;const g=S.notes.filter(n=>n.del&&(e.target.id==='emptyT'||n.id===d.pd));for(const n of g)for(const f of n.files)await fdel(f.id);S.notes=S.notes.filter(n=>!g.includes(n))}else return;save();drawTrash();render()};
+$('#bkE').onclick=async()=>{const fs=await fall(),files=[];for(const f of fs){if(f.blob.size>15e6)continue;files.push({id:f.id,name:f.name,type:f.type,data:await new Promise(r=>{const x=new FileReader;x.onload=()=>r(x.result);x.readAsDataURL(f.blob)})})}
+ dl(new Blob([JSON.stringify({app:'zeronot',ver:VER,S,files})],{type:'application/json'}),'zeronot-backup-'+new Date().toISOString().slice(0,10)+'.json');toast('ملاحظة: الملفات الأكبر من 15 م.ب تُستثنى من النسخة')};
+$('#bkMd').onclick=()=>dl(new Blob([S.notes.filter(n=>!n.del&&!n.lock).map(n=>`# ${n.title}\n(${CATS[n.cat]}) ${n.tags.map(t=>'#'+t).join(' ')}\n\n${n.body}\n${n.checks.map(c=>(c.d?'- [x] ':'- [ ] ')+c.t).join('\n')}`).join('\n\n---\n\n')],{type:'text/markdown'}),'zeronot-notes.md');
+function dl(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click()}
+$('#bkI').onclick=()=>$('#bkF').click();
+$('#bkF').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(d.app!=='zeronot')throw 0;if(!confirm('سيتم استبدال البيانات الحالية. متابعة؟'))return;S=d.S;for(const f of d.files){const b=await (await fetch(f.data)).blob();await fput({id:f.id,name:f.name,type:f.type,blob:b})}save();render();theme();toast('تم الاستيراد')}catch(x){toast('ملف غير صالح')}e.target.value=''};
+/* update */
+async function checkUpd(manual){try{const r=await fetch('./index.html?'+Date.now(),{cache:'no-store'});const m=(await r.text()).match(/const VER='([\d.]+)'/);if(m&&m[1]!==VER){$('#ban').style.display='block';if(manual)$('#stat').textContent='يوجد إصدار '+m[1]}else if(manual)$('#stat').textContent='أنت على آخر إصدار ('+VER+')'}catch(e){if(manual)$('#stat').textContent='تعذر التحقق. تأكد من الإنترنت'}}
+$('#upd').onclick=()=>checkUpd(true);
+$('#ban').onclick=async()=>{const rs=await navigator.serviceWorker?.getRegistrations();if(rs)for(const r of rs)await r.unregister();for(const k of await caches.keys())await caches.delete(k);location.reload()};
+/* reminders (in-app, while open) */
+setInterval(()=>{const now=Date.now();S.notes.forEach(n=>{if(n.rem&&!n.del&&!n.remDone&&new Date(n.rem).getTime()<=now){n.remDone=1;save();toast('⏰ تذكير: '+(n.title||autoTitle(n)))}})},30000);
+(async()=>{load();await idb();theme();render();if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});checkUpd()})();
+</script></body></html>
