@@ -1,7 +1,7 @@
-/* ZeroHfz service worker 1.7.3
+/* ZeroHfz service worker 1.7.5
    index.html: الشبكة أولًا (يتخطى كاش المتصفح وكاش GitHub Pages) ثم النسخة المخزنة عند انقطاع الاتصال أو بطئه (٥ ثوانٍ).
    باقي الملفات: من الكاش مع تحديثها في الخلفية. اسم الكاش يحمل رقم الإصدار، والتفعيل فوري (skipWaiting + clients.claim). */
-const V='1.7.3',C='zerohfz-v'+V;
+const V='1.7.5',C='zerohfz-v'+V;
 const KEY=()=>new URL('index.html',self.registration.scope).href;
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>fetch(new Request(KEY(),{cache:'reload'})).then(r=>{if(r&&r.ok)return c.put(KEY(),r);}).catch(()=>{})));});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!=='zh-audio-v1'&&k!=='zh-fonts-v1').map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
