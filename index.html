@@ -123,30 +123,77 @@ footer small{color:#8b90a6;direction:ltr}
  footer{padding-bottom:36px}
 }
 @media(min-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}.feat .fs{height:400px}.feat .fs img{width:250px}}
+/* شاشة رئيسية بشكل الآيفون */
+.slider{margin-top:16px;position:relative}
+.sl{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;border-radius:var(--r)}
+.sl::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;border-radius:var(--r);background:linear-gradient(135deg,var(--a),var(--b));color:#fff;text-decoration:none;display:grid;grid-template-columns:1.2fr .8fr;align-items:end;overflow:hidden;min-height:250px;position:relative}
+.slide:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#00000055,#00000010)}
+.slide .sx{position:relative;padding:20px 18px;display:grid;gap:8px;align-self:center}
+.slide .eyebrow{font-size:12.5px;font-weight:700;opacity:.9}
+.slide .si{display:flex;align-items:center;gap:12px}.slide .si .ic{width:56px;height:56px;flex:none;background:#ffffff26;border:1px solid #ffffff55}
+.slide h2{font-size:22px;line-height:1.35}.slide .en{color:#ffffffcc;text-align:right}
+.slide p{font-size:14px;line-height:1.55;opacity:.95}
+.slide .btn{background:#fff;color:#14142a;justify-self:start;padding:8px 20px;font-size:14px}
+.slide .sp{position:relative;display:flex;justify-content:center;align-self:end;height:230px;overflow:hidden;padding-inline:8px}
+.slide .sp img{width:130px;height:auto;align-self:flex-start;margin-top:22px;border-radius:18px 18px 0 0;border:5px solid #111827;border-bottom:0;box-shadow:0 10px 30px #0006}
+.dots{display:flex;gap:7px;justify-content:center;margin-top:10px}
+.dots button{width:8px;height:8px;border-radius:50%;border:0;padding:0;background:#c9ccd8;cursor:pointer;transition:width .25s,background .25s}
+.dots button[aria-current=true]{width:22px;border-radius:5px;background:var(--t)}
+.grid.ihs{grid-template-columns:repeat(4,1fr);gap:10px 4px;padding:6px 0;max-width:560px;margin-inline:auto}.best{grid-column:span 2;grid-row:span 2;border-radius:26px;background:linear-gradient(150deg,var(--a),var(--b));color:#fff;text-decoration:none;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:14px;position:relative;box-shadow:0 8px 20px #1b1b2f33;min-height:150px;aspect-ratio:1}.best svg{position:absolute;top:14px;inset-inline-start:14px;width:44px;height:44px}.best .bt{position:absolute;top:14px;inset-inline-end:14px;background:#ffffff33;border-radius:99px;padding:2px 10px;font-size:11px}.best b{font-size:20px;direction:ltr;text-align:start}.best small{font-size:12px;opacity:.9}
+.app{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;text-align:center;min-width:0}
+.app .ic{width:min(82px,20.5vw);height:min(82px,20.5vw);border-radius:22%;box-shadow:0 4px 12px #1b1b2f26}
+.app b{font-size:12.5px;line-height:1.2;direction:ltr;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app small{font-size:11px;color:var(--m);line-height:1.3;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.app:active .ic{transform:scale(.92)}.app .ic{transition:transform .12s}
+.app.soon .ic{background:#e5e7ee;color:#9aa0b2;box-shadow:none;font-size:26px}.app.soon{color:var(--m)}
+@media(min-width:700px){.slide{min-height:320px;grid-template-columns:1fr 1fr}.slide .sx{padding:36px 40px}.slide h2{font-size:32px}.slide p{font-size:16px}.slide .sp{height:320px}.slide .sp img{width:190px}.app .ic{width:84px;height:84px}}
+#details{display:none}
+.mo{position:fixed;inset:0;z-index:200;display:none;align-items:flex-end;justify-content:center;background:#10122080;backdrop-filter:blur(3px)}.mo.on{display:flex}
+.ms{background:var(--card);width:100%;max-width:640px;max-height:92vh;max-height:92dvh;border-radius:26px 26px 0 0;display:flex;flex-direction:column;overflow:hidden;animation:mup .25s ease-out}
+@keyframes mup{from{transform:translateY(40px);opacity:0}}
+.mb{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.mb .dh{padding-top:50px}.mb .det{border:0;border-radius:0;margin:0}.mb .dh .btn{display:none}
+.mf{padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card);display:flex;gap:10px}
+.mf .btn{flex:1;text-align:center}.mx{position:absolute;top:10px;inset-inline-end:12px;width:34px;height:34px;border-radius:50%;border:0;background:#0000001a;font-size:20px;line-height:1;cursor:pointer;z-index:2}
+.ms{position:relative}
+@media(min-width:700px){.mo{align-items:center}.ms{border-radius:26px;max-height:86vh}}
+body.mopen{overflow:hidden}
+
+.slide{min-height:0!important;height:28vh;height:28svh;max-height:250px;min-height:170px!important}.slide .sx{padding:14px 16px;gap:6px}.slide p{display:none}.slide h2{font-size:19px}.slide .si .ic{width:46px;height:46px}.slide .sp{height:100%!important}.slide .sp img{margin-top:14px;width:105px}.slide .btn{padding:6px 18px;font-size:13px}
+@media(min-width:700px){.slide{height:240px;min-height:0!important}.slide p{display:block;font-size:14px}.slide .sp img{width:150px}}
+
+.chips{display:none}
+.hb{margin-inline-start:auto;display:flex;gap:6px}.ib{width:42px;height:42px;border-radius:50%;border:0;background:#ececf1;color:var(--t);display:grid;place-items:center;cursor:pointer}.ib svg{width:22px;height:22px}.ib[aria-expanded=true]{background:var(--t);color:#fff}
+.search,.bar .search{display:none!important;flex:1 1 100%;order:3;margin:0 0 10px!important}.search.open{display:block!important}
+.menu{display:none;position:absolute;top:100%;inset-inline-start:12px;min-width:220px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 30px #1b1b2f33;padding:8px;z-index:30}.menu.open{display:block}
+.menu button{display:block;width:100%;text-align:start;background:0;border:0;font:inherit;font-size:16px;font-weight:600;padding:12px 14px;border-radius:12px;color:var(--t);cursor:pointer}.menu button:active,.menu button[aria-current=true]{background:#ececf1}
+.app .ic{position:relative;padding-bottom:22px;box-sizing:border-box}.app .ic svg{width:44%;height:44%}
+.ov{position:absolute;inset:auto 3px 5px;font-style:normal;font-size:10px;font-weight:600;line-height:1.15;text-align:center;color:#ffffffb8;text-shadow:0 1px 3px #0006;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.app.soon .ov{color:#6b7085;text-shadow:none}
+.top .bar{padding-inline:16px!important;box-sizing:border-box}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap bar">
 <a class="brand" href="./"><span class="logo"><i></i></span><span>Zero<b>123</b></span></a>
-<label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="ابحث عن تطبيق" aria-label="بحث"></label>
-<nav aria-label="التنقل"><a href="#apps">التطبيقات</a><a href="#about">عن الموقع</a></nav>
-</div></header>
+<div class="hb"><button class="ib" id="bs" aria-label="بحث" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button class="ib" id="bm" aria-label="القائمة" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
+<label class="search" id="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="ابحث عن تطبيق" aria-label="بحث"></label>
+</div><div class="menu" id="menu" role="menu"></div></header>
 
 <div class="wrap">
 <section class="hero">
 <h1>تطبيقات متنوعة، تفتح من المتصفح</h1>
-<p>مجموعة تطبيقات ويب عملية بالعربي: محاسبة وأعمال، تطبيقات إسلامية، وأدوات يومية. تتثبّت على الشاشة الرئيسية وتشتغل بدون إنترنت.</p>
-<div class="feat rv" id="feat"></div>
+<div class="slider rv" id="slider" aria-label="كل التطبيقات"><div class="sl" id="sl"></div><div class="dots" id="dots"></div></div>
 </section>
 
 <section class="sec" id="apps">
 <h2>كل التطبيقات</h2>
 <div class="chips" id="chips" aria-label="التصنيفات"></div>
-<div class="grid" id="grid"></div>
+<div class="grid ihs" id="grid"></div>
 <p class="empty" id="empty">لا توجد نتائج مطابقة.</p>
 </section>
 
-<section class="sec" id="details"></section>
 
 <section class="sec" id="about">
 <div class="about rv">
@@ -228,6 +275,15 @@ const APPS=[{
  features:["مصحف كامل بالرسم العثماني وتنقل بين السور والأجزاء والصفحات","تكرار للحفظ: كلما زاد عدد التكرار أخفى التطبيق كلمات أكثر لتسترجعها من ذاكرتك","تسميع صوتي: تقرأ من حفظك ويلون لك الكلمات الصحيحة والخاطئة والناقصة","تسميع ذاتي بدون صوت: تخفي النص وتراجع نفسك","خطة حفظ يومية وورد اليوم، ومراجعة للمحفوظ","تقدمك: عدد الآيات المحفوظة ونسبتها وآخر 7 أيام وخريطة الأجزاء الثلاثين","استماع من حيث توقفت"],
  href:"zerohfz/",
  note:"التطبيق أداة مساعدة للحفظ والمراجعة ولا يغني عن معلّم أو مقرئ، ولا يحكم على التجويد. التسميع الصوتي يستخدم خدمة التعرف على الكلام في متصفحك وقد يرسل المتصفح الصوت لمزوّد الخدمة. تقدمك يتخزن على جهازك فقط."
+},{
+ id:"zerowrd",name:"ZeroWrd",ar:"الورد اليومي وختم المصحف",one:"اختر تختم في كم يوم وخذ وردك كل يوم، مع صوت القراء والتفسير.",ico:"book",tag:"إسلاميات",colors:["#0b4a4f","#d9a02b"],
+ short:"للمواظبة على وردك اليومي: تختار تختم المصحف في عدد أيام أو أجزاء أو أحزاب أو أرباع، فيقسّم التطبيق المصحف ويعرض ورد اليوم، ويبين لك تقدمك وتأخرك ويوقفك عند آخر صفحة في الورد حتى تضغط أتممت.",
+ cover:"img/zerowrd-home.png",
+ shots:["img/zerowrd-home.png","img/zerowrd-setup.png","img/zerowrd-mushaf.png","img/zerowrd-tafsir.png","img/zerowrd-wirdend.png","img/zerowrd-reciter.png"],
+ stats:[["مجاني","التكلفة"],["الصوت والتفسير يحتاجان إنترنت","الاتصال"],["على جهازك","البيانات"],["10 قراء و8 تفاسير","المحتوى"]],
+ features:["اختيار الختمة: عدد الأيام أو الأجزاء أو الأحزاب أو الأرباع في اليوم","الصفحة الرئيسية تعرض ورد اليوم من آية كذا إلى آية كذا مع رقم الصفحة","مؤشر التقدم والتأخر عن الختمة وعدد الأيام المتتالية","التقليب يقف عند آخر صفحة في الورد حتى تضغط أتممت القراءة","استماع بصوت 10 قراء مع تظليل الآية والانتقال التلقائي للصفحة التالية","8 تفاسير لكل آية، وتنزيل السور والتفاسير للعمل دون اتصال","مصحف كامل بالرسم العثماني وعلامات ملوّنة وفهرس"],
+ href:"zerowrd/",
+ note:"الصوت يأتي من everyayah.com والتفسير من مشروع tafsir_api عبر jsDelivr، ويحتاجان إنترنت إلا ما تنزّله على جهازك. التطبيق أداة مساعدة ولا يغني عن المصحف المطبوع. ختمتك وإعداداتك تتخزن على جهازك فقط."
 }];
 const $=id=>document.getElementById(id);
 const P={
@@ -240,28 +296,36 @@ book:'<path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-
 beads:'<circle cx="19.5" cy="12" r="1.7"/><circle cx="17.3" cy="17.3" r="1.7"/><circle cx="12" cy="19.5" r="1.7"/><circle cx="6.7" cy="17.3" r="1.7"/><circle cx="4.5" cy="12" r="1.7"/><circle cx="6.7" cy="6.7" r="1.7"/><circle cx="12" cy="4.5" r="1.7"/><circle cx="17.3" cy="6.7" r="1.7"/>'};
 const svg=a=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[a.ico]}</svg>`;
 const icon=(a,c)=>`<div class="ic ${c||''}" style="--a:${a.colors[0]};--b:${a.colors[1]}">${svg(a)}</div>`;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let cur='الكل',q='';
-/* مميّز */
-(function(){const a=APPS[0];
- $('feat').innerHTML=`<div class="ft"><div class="eyebrow">★ تطبيق مميز</div><h2 class="ar">${a.ar}</h2><div class="en">${a.name}</div><p>${a.short}</p><a class="btn" href="${a.href}">افتح ${a.ar}</a></div>
- <div class="fs"><img src="${a.shots[0]}" alt="لقطة من ${a.name}"></div>`;
+/* سلايدر كل التطبيقات */
+(function(){const sl=$('sl'),dots=$('dots');
+ sl.innerHTML=APPS.map((a,k)=>`<a class="slide" href="#app-${a.id}" style="--a:${a.colors[0]};--b:${a.colors[1]}" aria-label="${a.ar}"><div class="sx"><div class="eyebrow">${a.tag}${k===APPS.length-1?' · جديد':''}</div><div class="si">${icon(a)}<div><h2>${a.ar}</h2><div class="en">${a.name}</div></div></div><p>${a.one}</p><span class="btn">التفاصيل</span></div><div class="sp"><img src="${a.shots[0]}" alt="لقطة من ${a.name}" ${k?'loading="lazy"':''}></div></a>`).join('');
+ dots.innerHTML=APPS.map((a,k)=>`<button aria-label="${a.name}" data-k="${k}"></button>`).join('');
+ let idx=0,hold=0;const sls=[...sl.children],ds=[...dots.children];
+ const mark=()=>{const c=sl.getBoundingClientRect(),m=c.left+c.width/2;let b=0,bd=1e9;sls.forEach((e,k)=>{const r=e.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-m);if(d<bd){bd=d;b=k}});idx=b;ds.forEach((d,k)=>d.setAttribute('aria-current',k===b))};
+ const go=k=>{idx=(k+sls.length)%sls.length;sl.scrollTo({left:sls[idx].offsetLeft-(sl.clientWidth-sls[idx].clientWidth)/2,behavior:reduced?'auto':'smooth'})};
+ sl.addEventListener('scroll',()=>{clearTimeout(sl._t);sl._t=setTimeout(mark,60)},{passive:true});
+ dots.addEventListener('click',e=>{const b=e.target.closest('button');if(b){hold=Date.now()+12000;go(+b.dataset.k)}});
+ ['touchstart','pointerdown','wheel'].forEach(t=>sl.addEventListener(t,()=>{hold=Date.now()+12000},{passive:true}));
+ setInterval(()=>{if(document.hidden||Date.now()<hold||reduced)return;go(idx+1)},5000);
+ setTimeout(()=>{sl.scrollLeft=0;mark()},0);window.addEventListener('resize',mark);
 })();
+const BEST='zerohfz';/* التطبيق الأفضل في المربع الكبير: غيّر الـ id هنا */
 function render(quiet){
  const list=APPS.filter(a=>(cur==='الكل'||a.tag===cur)&&(!q||(a.name+a.ar+a.short+a.tag).toLowerCase().includes(q)));
- let h=list.map(a=>`<a class="tile rv" href="#app-${a.id}"><div class="th">${icon(a)}<div class="tt"><h3>${a.ar}</h3><div class="en">${a.name}</div></div><span class="tag">${a.tag}</span></div><div class="s">${a.one}</div><div class="thumb"><img src="${a.shots[0]}" alt="لقطة من ${a.ar}" loading="lazy"></div><span class="btn sm">شاهد التفاصيل</span></a>`).join('');
- if(cur==='الكل'&&!q)h+=`<div class="tile soon rv"><div class="th"><div class="ic">+</div><div class="tt"><h3>تطبيقات جديدة قريبا</h3><div class="en" style="direction:rtl">نضيف تطبيقات في مجالات أخرى</div></div></div></div>`;
+ const tile=a=>`<a class="app rv" href="#app-${a.id}">${icon(a).replace(/<\/div>$/,`<i class="ov">${a.ar}</i></div>`)}<b>${a.name}</b></a>`;
+ let h;
+ if(cur==='الكل'&&!q){const best=APPS.find(a=>a.id===BEST),rest=APPS.filter(a=>a!==best);
+  h=`<a class="best rv" href="#app-${best.id}" style="--a:${best.colors[0]};--b:${best.colors[1]}"><span class="bt">الأفضل</span>${svg(best)}<b>${best.name}</b><small>${best.ar}</small></a>`+rest.slice(0,4).map(tile).join('')+rest.slice(4).map(tile).join('');
+ }else h=list.map(tile).join('');
+ if(cur==='الكل'&&!q)h+=`<div class="app soon rv"><div class="ic">+</div><b>قريبا</b><small>تطبيقات جديدة</small></div>`;
  $('grid').innerHTML=h;$('empty').style.display=list.length?'none':'block';
  for(const c of $('chips').children)c.setAttribute('aria-pressed',c.textContent===cur);
- $('details').innerHTML=list.map(a=>`<article class="det rv" id="app-${a.id}">
-  <div class="dh">${icon(a)}<div><h3>${a.ar}</h3><div class="en">${a.name}</div><span class="tag">${a.tag}</span></div><a class="btn" href="${a.href}">افتح ${a.ar}</a></div>
-  <div class="pills">${a.stats.map(s=>`<div class="pill"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div>
-  <div class="shots">${a.shots.map(s=>`<img src="${s}" alt="" loading="lazy">`).join('')}</div>
-  <div class="db"><p class="l">${a.short}</p><ul>${a.features.map(f=>`<li>${f}</li>`).join('')}</ul><div class="note">${a.note}</div></div></article>`).join('');
  observeRv();
  if(quiet){document.querySelectorAll('.rv').forEach(e=>{e.style.transition='none';e.classList.add('in')});void document.body.offsetHeight;document.querySelectorAll('.rv').forEach(e=>{e.style.transition=''})}
 }
 /* ظهور تدريجي عند التمرير */
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let _io=null;
 function observeRv(root){
  const els=(root||document).querySelectorAll('.rv:not(.in)');
@@ -273,6 +337,29 @@ for(const c of ['الكل',...new Set(APPS.map(a=>a.tag))]){const b=document.cre
 $('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render(1)});
 render();
 observeRv();
+</script>
+<div class="mo" id="mo" role="dialog" aria-modal="true" aria-label="تفاصيل التطبيق"><div class="ms"><button class="mx" id="mx" aria-label="إغلاق">×</button><div class="mb" id="mb"></div><div class="mf"><a class="btn" id="mopen" href="#" target="_blank" rel="noopener">افتح</a></div></div></div>
+<script>
+(function(){const mo=document.getElementById('mo'),mb=document.getElementById('mb');
+function open_(id){const a=APPS.find(x=>x.id===id);if(!a)return;
+ mb.innerHTML=`<article class="det"><div class="dh">${icon(a)}<div><h3>${a.ar}</h3><div class="en">${a.name}</div><span class="tag">${a.tag}</span></div></div><div class="pills">${a.stats.map(s=>`<div class="pill"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div><div class="shots">${a.shots.map(s=>`<img src="${s}" alt="">`).join('')}</div><div class="db"><p class="l">${a.short}</p><ul>${a.features.map(f=>`<li>${f}</li>`).join('')}</ul><div class="note">${a.note}</div></div></article>`;
+ const o=document.getElementById('mopen');o.href=a.href;o.textContent='افتح '+a.ar;
+ mb.scrollTop=0;mo.classList.add('on');document.body.classList.add('mopen')}
+function close_(){mo.classList.remove('on');document.body.classList.remove('mopen')}
+document.addEventListener('click',e=>{const l=e.target.closest('a[href^="#app-"]');if(l){e.preventDefault();open_(l.getAttribute('href').slice(5))}});
+document.getElementById('mx').onclick=close_;mo.addEventListener('click',e=>{if(e.target===mo)close_()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close_()});
+if(location.hash.startsWith('#app-'))setTimeout(()=>open_(location.hash.slice(5)),0);
+})();
+</script>
+<script>
+(function(){const bs=document.getElementById('bs'),bm=document.getElementById('bm'),sb=document.getElementById('sbox'),mn=document.getElementById('menu'),q=document.getElementById('q');
+[...document.getElementById('chips').children].forEach(ch=>{const b=document.createElement('button');b.textContent=ch.textContent;b.setAttribute('role','menuitem');b.onclick=()=>{ch.click();mn.querySelectorAll('button').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','true');tog(mn,bm,0);document.getElementById('apps').scrollIntoView({behavior:'smooth'})};mn.appendChild(b)});
+function tog(el,btn,on){el.classList.toggle('open',on);btn.setAttribute('aria-expanded',on)}
+bs.onclick=()=>{const on=!sb.classList.contains('open');tog(sb,bs,on);tog(mn,bm,0);if(on)q.focus();else if(q.value){q.value='';q.dispatchEvent(new Event('input'))}};
+bm.onclick=()=>{tog(mn,bm,!mn.classList.contains('open'));tog(sb,bs,sb.classList.contains('open'))};
+document.addEventListener('click',e=>{if(!e.target.closest('.menu,#bm'))tog(mn,bm,0)});
+})();
 </script>
 </body>
 </html>
